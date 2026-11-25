@@ -42,8 +42,6 @@ pipx install ./htb-scaffolder
 htb-scaffolder --name Vaccine --ip 10.129.X.X
 ```
 
-![Running htb-scaffolder and the initial nmap scan](images/01-scaffolder-nmap.png)
-
 The scan reported three open TCP ports:
 
 | Port | Service | Version |
@@ -54,8 +52,6 @@ The scan reported three open TCP ports:
 
 Port 80 serves a **MegaCorp** login panel. More interestingly, the FTP service
 on port 21 allows **anonymous login** and exposes a single file, `backup.zip`.
-
-![FTP anonymous login allowed, backup.zip present](images/02-ftp-anon.png)
 
 ---
 
@@ -105,8 +101,6 @@ if ($_POST['username'] === 'admin' && md5($_POST['password']) === "<REDACTED_MD5
 }
 ```
 
-![index.php showing the admin user and the hardcoded MD5](images/03-index-php.png)
-
 So I cracked that MD5 against the same wordlist:
 
 ```bash
@@ -134,13 +128,9 @@ sqlmap -u "http://10.129.X.X/dashboard.php?search=test" \
   -p search --batch --os-shell
 ```
 
-![sqlmap identifying PostgreSQL and the current user as DBA](images/04-sqlmap-dbms.png)
-
 `sqlmap` fingerprinted the backend as **PostgreSQL**, confirmed the current DB
 user is a **DBA**, and used `COPY ... FROM PROGRAM` to obtain OS command
 execution. `whoami` returned `postgres` — this is our foothold.
-
-![os-shell running as the postgres user](images/05-os-shell-whoami.png)
 
 ### 2.5 Upgrading to a reverse shell — and why it kept breaking
 
@@ -244,8 +234,6 @@ reverse shell had no real TTY at this point):
 echo '<REDACTED>' | sudo -S -l
 ```
 
-![sudo -l showing vi allowed as root on pg_hba.conf](images/06-sudo-l.png)
-
 ```
 User postgres may run the following commands on vaccine:
     (ALL) /bin/vi /etc/postgresql/11/main/pg_hba.conf
@@ -285,13 +273,3 @@ Rooted.
   system user over SSH and for `sudo`.
 - Listeners on ports below 1024 need root; pick a high port to avoid the issue.
 
----
-
-## Appendix — screenshot filenames expected by this README
-Drop your captures in `machines/vaccine/images/` with these names:
-- `01-scaffolder-nmap.png` — htb-scaffolder + nmap (ports 21/22/80).
-- `02-ftp-anon.png` — anonymous FTP / backup.zip listing.
-- `03-index-php.png` — index.php with the admin user and MD5 (hash can stay, it is already cracked and the box is retired — but blur it if you prefer).
-- `04-sqlmap-dbms.png` — sqlmap reporting PostgreSQL + DBA.
-- `05-os-shell-whoami.png` — os-shell `whoami` -> postgres.
-- `06-sudo-l.png` — `sudo -l` output (vi on pg_hba.conf). Make sure no password is visible in the screenshot.
