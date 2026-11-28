@@ -12,6 +12,7 @@ Writeups of **Hack The Box** machines (Starting Point and retired), documented s
 | Machine | Difficulty | OS | Key techniques | Date |
 |---|---|---|---|---|
 | [Responder](machines/responder/) | Very Easy (SP) | Windows | LFI · NTLM capture · WinRM | 2026-11 |
+| [Oopsie](machines/oopsie/) | Very Easy (SP) | Linux | IDOR · Cookie tampering · PHP reverse shell · SUID PATH hijacking | 2026-11 |
 
 ## How it works
 
