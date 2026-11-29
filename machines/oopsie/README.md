@@ -8,7 +8,7 @@ date: 2026-11-28
 techniques: IDOR · Cookie tampering · PHP reverse shell · SUID PATH hijacking
 ---
 
-# Oopsie — Hack The Box (Starting Point, Tier 1)
+# Oopsie — Hack The Box (Starting Point, Tier 2)
 
 > **OS:** Linux (Ubuntu 18.04) · **Difficulty:** Very Easy · **Tool used to start:** `htb-scaffolder` (my own recon tool)
 
