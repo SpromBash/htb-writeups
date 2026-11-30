@@ -1,24 +1,26 @@
 // Datos del portfolio. Es el ÚNICO sitio donde se cambian nombre, rol, enlaces y herramientas.
 import type { SiteConfig } from "./lib/types";
+// Menú y pie COMPARTIDOS con el portfolio (design-tokens/nav.json, se sincroniza con npm run sync:design)
+export { default as shared } from "../design-tokens/nav.json";
 
 export const site: SiteConfig = {
   lang: "es",
   url: "https://sprombash.github.io",
   base: "/htb-writeups/",
-  name: "SpromBash",
-  alias: "SPROM",
-  // [REVISAR] Rol que buscas: ajústalo con tus palabras (aparece en la portada y en el título).
-  role: "Seguridad ofensiva · perfil junior",
+  name: "Tecén Díaz Quintana",
+  alias: "SPROMbash",
+  role: "Seguridad ofensiva · desarrollo web",
   tagline: "Rompo máquinas en laboratorio para aprender a defender sistemas reales",
   description:
-    "Portfolio de SpromBash: writeups de Hack The Box documentados paso a paso, con el razonamiento completo, y herramientas propias de enumeración y auditoría.",
-  author: "SPROM",
+    "Writeups de Hack The Box de Tecén Díaz Quintana (SPROMbash), documentados paso a paso con el razonamiento completo, y herramientas propias de enumeración y auditoría.",
+  author: "Tecén Díaz Quintana",
   themeToggle: true,
   defaultTheme: "dark",
   links: {
     github: "https://github.com/SPROMbash",
     linkedin: "https://www.linkedin.com/in/tecen-diaz",
     repo: "https://github.com/SPROMbash/htb-writeups",
+    portfolio: "https://sprombash.github.io/",
   },
   nav: [
     { label: "Máquinas", href: "/#maquinas" },
@@ -61,7 +63,7 @@ export const site: SiteConfig = {
         "Informes para HackerOne/Bugcrowd y SARIF para CI",
       ],
       stack: ["Python", "mypy strict", "Docker", "LLM opcional"],
-      status: "En desarrollo · repositorio privado por ahora",
+      status: "En desarrollo · privado",
     },
   ],
 };

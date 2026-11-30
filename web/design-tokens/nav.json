@@ -1,0 +1,52 @@
+{
+  "_comment": "Menú y pie COMPARTIDOS por sprombash.github.io y /htb-writeups/. Las rutas son absolutas desde la raíz del dominio.",
+  "brand": {
+    "label": "tecen",
+    "accent": "@",
+    "suffix": "sprom",
+    "href": "/"
+  },
+  "nav": [
+    {
+      "n": "01",
+      "label": "Inicio",
+      "href": "/#inicio",
+      "section": "inicio"
+    },
+    {
+      "n": "02",
+      "label": "Proyectos",
+      "href": "/#proyectos",
+      "section": "proyectos"
+    },
+    {
+      "n": "03",
+      "label": "Writeups",
+      "href": "/htb-writeups/",
+      "section": "writeups"
+    },
+    {
+      "n": "04",
+      "label": "Contacto",
+      "href": "/#contacto",
+      "section": "contacto"
+    }
+  ],
+  "social": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/SPROMbash"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/tecen-diaz"
+    }
+  ],
+  "footer": {
+    "howItsMade": {
+      "label": "Cómo está hecha esta web",
+      "href": "/como-esta-hecha/"
+    },
+    "stamp": "Sin flags · sin hashes · sin contraseñas ·"
+  }
+}

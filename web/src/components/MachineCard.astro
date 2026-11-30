@@ -10,7 +10,7 @@ const { m, headingLevel: H = "h3" } = Astro.props;
    data-card data-os={m.os} data-difficulty={m.difficulty}
    data-search={`${m.title} ${m.techniques.join(" ")} ${m.platform}`.toLowerCase()}>
   <div class="flex items-center justify-between gap-3">
-    <span class="meta">{m.os}</span>
+    <span class="meta">{m.os} · <abbr title="Writeup en inglés" class="no-underline">EN</abbr></span>
     <span class="badge badge-diff">{m.difficulty}</span>
   </div>
   <H class="mt-4 flex items-center justify-between font-display text-step-2">

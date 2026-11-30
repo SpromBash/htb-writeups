@@ -3,6 +3,7 @@
 Writeups of **Hack The Box** machines (Starting Point and retired), documented step by step.
 
 🌐 **Website:** https://sprombash.github.io/htb-writeups/
+🧭 **Portfolio:** https://sprombash.github.io ([repo](https://github.com/SPROMbash/SPROMbash.github.io)), same design system, menu and footer
 💼 **LinkedIn:** www.linkedin.com/in/tecen-diaz
 
 > Publishable content only. No real flags, hashes or passwords — always `<REDACTED>` or the location.
@@ -40,6 +41,9 @@ flowchart LR
 | **Pagefind** | Full-text search index built at build time and served as static files: no server, no third parties. |
 | **Self-hosted fonts** | Fonts are served from the site itself (Fontsource), so visitors' IPs are not sent to Google. |
 | **GitHub Actions deployment** | Publishing needs no manual step: the push *is* the release. |
+| **Shared design tokens** (`web/design-tokens/`) | Colours, fonts, menu and footer come from the portfolio repo, so both sites look like one. `npm run sync:design` refreshes the copy; CI only warns if it drifts. |
+| **`/machines.json`** | The build publishes each machine's metadata; the portfolio reads it when it builds (daily), so the writeup list is maintained only here. |
+| **Spanish UI, English writeups** | Writeups stay in English (`lang="en"`, labelled EN); navigation and summaries are in Spanish. |
 
 ### Problems solved while building it
 
@@ -67,11 +71,12 @@ htb-writeups/
 │       ├── video.mp4          # optional short video (no git-lfs; < 100 MiB)
 │       └── images/
 ├── web/                       # the website (Astro)
+│   ├── design-tokens/         # shared with the portfolio — do not edit here (npm run sync:design)
 │   ├── src/site.ts            # name, role, links and tools — edit here
 │   ├── src/content.config.ts  # reads machines/*/README.md
 │   ├── src/lib/machines.ts    # front matter → grid, stats, timeline, tags
-│   ├── src/pages/             # home, writeup page, tags, tools, about…
-│   └── scripts/compare-live.mjs
+│   ├── src/pages/             # home, writeup page, tags, tools, about, machines.json…
+│   └── scripts/               # compare-live.mjs (URLs/anchors/text vs live), sync-design.mjs
 ├── .github/workflows/deploy.yml
 └── CLAUDE.md                  # rules for the publishing agent
 ```
@@ -84,6 +89,13 @@ htb-writeups/
    `npm run dev` shows it at http://localhost:4321/htb-writeups/.
 3. `git add`, `git commit`, `git push` — GitHub Actions does the rest: the machine shows
    up on the home grid, the stats, the tags page and the search by itself.
+4. The portfolio picks it up on its next daily rebuild (05:17 UTC). To show it right away:
+   portfolio repo → *Actions → Deploy site → Run workflow*.
+
+### Changing the shared design or menu
+
+Edit `design-tokens/` in the **portfolio** repo and push it. Then, here: `cd web && npm run sync:design`,
+review, commit and push.
 
 ---
 _Educational documentation. All work done in authorized lab environments._

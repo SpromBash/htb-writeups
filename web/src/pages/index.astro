@@ -1,5 +1,5 @@
 ---
-// Portada: presentación profesional + prueba en cifras + rejilla filtrable (#maquinas)
+// Portada: hero corto + técnicas (o estadísticas, cuando haya datos) + rejilla filtrable (#maquinas)
 // + herramientas + contacto. Todo lo que sale de las máquinas se calcula en la build.
 import Base from "../layouts/Base.astro";
 import Button from "../components/Button.astro";
@@ -7,7 +7,7 @@ import MachineCard from "../components/MachineCard.astro";
 import Bars from "../components/Bars.astro";
 import Timeline from "../components/Timeline.astro";
 import { site } from "../site";
-import { url } from "../lib/helpers";
+import { url, filterUrl } from "../lib/helpers";
 import { website, person } from "../lib/schema";
 import { getMachines, breakdown, timeline, techniqueCloud, OS_VALUES, DIFFICULTIES } from "../lib/machines";
 
@@ -18,31 +18,24 @@ const byDiff = breakdown(machines, "difficulty", DIFFICULTIES);
 const tl = timeline(machines);
 const tech = techniqueCloud(machines);
 const PAGE = 24;
+// Las estadísticas solo lucen con datos: se muestran a partir de 10 máquinas o con varias dificultades.
+const showStats = machines.length >= 10 || byDiff.filter((d) => d.count > 0).length > 1;
 ---
 <Base jsonLd={[website(), { "@context": "https://schema.org", ...person() }]}>
-  <!-- Hero -->
-  <section class="relative overflow-hidden border-b border-border">
+  <!-- Hero: corto y con el mismo lenguaje visual que el portfolio. Sin buscador duplicado (está en la cabecera, Ctrl+K). -->
+  <section class="hero relative overflow-hidden border-b border-border">
     <div class="grid-dots pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="container-page relative grid grid-cols-1 gap-12 py-16 md:py-24 lg:grid-cols-[1.35fr_1fr] lg:items-center">
+    <div class="container-page relative grid grid-cols-1 gap-10 py-14 md:py-20 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end">
       <div>
-        <p class="meta"><span class="text-accent-text">{site.name}</span> · {site.role}</p>
-        <h1 class="mt-5 max-w-[16ch] text-[length:clamp(2.6rem,6.2vw,4.6rem)] leading-[1.02]">
-          Rompo máquinas en laboratorio para aprender a <span class="text-accent-text">defender</span> sistemas reales
-        </h1>
-        <p class="mt-6 max-w-[38rem] text-step-1 text-text-muted">
-          Writeups de Hack The Box con el razonamiento completo (qué probé, qué falló y por qué) y
-          herramientas propias para enumerar y auditar. Solo contenido publicable: sin flags, hashes ni contraseñas reales.
+        <p class="meta"><span class="text-accent-text">03 · Writeups</span> · Hack The Box</p>
+        <h1 class="hero__t mt-5">Máquina<br />a <span class="text-accent-text">máquina</span></h1>
+        <p class="mt-6 max-w-[36rem] text-step-1 text-text-muted">
+          Cada writeup cuenta el razonamiento completo: qué probé, qué falló y por qué.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <Button href="#maquinas" size="lg">Ver writeups</Button>
-          <Button href={site.links.linkedin} size="lg" variant="secondary" external>Contactar en LinkedIn</Button>
+          <Button href="#maquinas" size="lg">Ver máquinas</Button>
+          <Button href={site.links.portfolio} size="lg" variant="secondary">Conóceme</Button>
         </div>
-        <button type="button" data-palette-open
-                class="mt-6 flex w-full max-w-[30rem] min-h-12 items-center gap-3 rounded-md border border-border bg-surface px-4 text-left text-text-muted hover:border-text-muted">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <span class="min-w-0 flex-1 truncate">Buscar máquina, técnica o texto…</span>
-          <kbd class="kbd">Ctrl K</kbd>
-        </button>
       </div>
 
       {latest && (
@@ -55,13 +48,14 @@ const PAGE = 24;
             <dt class="text-text-muted">platform</dt><dd>{latest.platform}</dd>
             <dt class="text-text-muted">chain</dt><dd lang="en">{latest.techniques.join(" → ")}</dd>
           </dl>
-          <p class="mt-6 font-semibold text-accent-text">Leer writeup <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-1">→</span></p>
+          <p class="mt-6 font-semibold text-accent-text">Leer writeup <span class="meta ml-1">EN</span> <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-1">→</span></p>
         </a>
       )}
     </div>
   </section>
 
   <!-- Prueba en cifras -->
+  {showStats ? (
   <section aria-labelledby="stats-title" class="container-page pt-16">
     <h2 id="stats-title" class="sr-only">Estadísticas</h2>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -84,13 +78,26 @@ const PAGE = 24;
       </div>
     </div>
   </section>
+  ) : (
+  <section aria-labelledby="tech-title" class="container-page pt-14">
+    <div class="flex flex-wrap items-baseline justify-between gap-3">
+      <h2 id="tech-title" class="meta">Técnicas aprendidas · {tech.total}</h2>
+      <a href={url("/tags/")} class="meta text-accent-text">Ver por etiquetas →</a>
+    </div>
+    <ul class="mt-4 flex flex-wrap gap-2" lang="en">
+      {tech.items.map((t) => (
+        <li><a href={filterUrl({ q: t.name })} class="tech">{t.name}</a></li>
+      ))}
+    </ul>
+  </section>
+  )}
 
   <!-- Rejilla filtrable: mismo ancla y parámetros que la web anterior (?os= &difficulty= &q=) -->
   <section id="maquinas" aria-labelledby="maquinas-title" class="container-page section">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="eyebrow">Writeups</p>
-        <h2 id="maquinas-title" class="mt-2">Máquinas</h2>
+        <h2 id="maquinas-title" class="sec-t mt-2">Máquinas</h2>
       </div>
       <p class="meta" data-count aria-live="polite">{machines.length} de {machines.length} máquinas</p>
     </div>
@@ -127,7 +134,7 @@ const PAGE = 24;
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="measure">
           <p class="eyebrow">Herramientas propias</p>
-          <h2 id="tools-title" class="mt-2">Automatizo lo que repito</h2>
+          <h2 id="tools-title" class="sec-t mt-2">Automatizo lo que repito</h2>
         </div>
         <a href={url("/tools/")} class="font-semibold text-accent-text">Ver todas →</a>
       </div>
@@ -149,9 +156,9 @@ const PAGE = 24;
     <div class="grid gap-8 rounded-lg border border-border p-8 md:grid-cols-[1.5fr_1fr] md:items-center md:p-12">
       <div>
         <p class="eyebrow">Contacto</p>
-        <h2 id="contact-title" class="mt-2">Busco mi primer puesto en ciberseguridad</h2>
+        <h2 id="contact-title" class="hablamos mt-2">¿Hablamos?</h2>
         <p class="mt-4 max-w-[40rem] text-step-1 text-text-muted">
-          Si te encaja mi forma de trabajar (método, documentación y automatización), escríbeme.
+          ¿Te interesa lo que hago, quieres comentar un writeup o tienes un proyecto en mente? Escríbeme por LinkedIn o echa un vistazo a mi código en GitHub.
         </p>
       </div>
       <div class="flex flex-wrap gap-3 md:justify-end">
@@ -163,6 +170,11 @@ const PAGE = 24;
 </Base>
 
 <style is:global>
+  /* Mismo lenguaje que el portfolio: titulares de exhibición en mayúsculas (tokens --text-display-*) */
+  .hero__t { font: var(--weight-display-heavy) clamp(2.8rem, 8vw, 6rem)/var(--leading-display) var(--font-display); letter-spacing: var(--tracking-display-tight); text-transform: uppercase; }
+  .hablamos { font: var(--weight-display-heavy) clamp(2.4rem, 6vw, 4.5rem)/var(--leading-display) var(--font-display); letter-spacing: var(--tracking-display-tight); text-transform: uppercase; }
+  .tech { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 1rem; border-radius: var(--radius-pill); border: 1px solid var(--color-border); font: 500 .85rem/1 var(--font-mono); text-decoration: none; transition: border-color var(--duration-base), color var(--duration-base); }
+  .tech:hover { border-color: var(--color-accent); color: var(--color-accent-text); }
   .chip {
     min-height: 2.25rem; padding: 0 .85rem; border-radius: var(--radius-pill);
     border: 1px solid var(--color-border); font-size: var(--step--1); color: var(--color-text-muted);
