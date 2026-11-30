@@ -1,0 +1,31 @@
+---
+// Línea de tiempo en SVG (sin librerías). Misma lógica que el hook anterior:
+// la unidad (mes / trimestre / año) se elige según el rango de fechas.
+interface Props { tl: { unit: string; max: number; buckets: { label: string; sub: string; full: string; count: number }[] } }
+const { tl } = Astro.props;
+const W = 320, H = 112, pad = 8, base = H - 28;
+const n = tl.buckets.length || 1;
+const slot = (W - pad * 2) / n;
+const bw = Math.min(26, slot * 0.62);
+const r1 = (v: number) => Math.round(v * 10) / 10;
+---
+{tl.buckets.length ? (
+  <svg viewBox={`0 0 ${W} ${H}`} class="w-full" role="img"
+       aria-label={`Máquinas publicadas por ${tl.unit}: ${tl.buckets.map((b) => `${b.full} ${b.count}`).join(", ")}`}>
+    <line x1={pad} x2={W - pad} y1={base} y2={base} stroke="var(--color-border)" />
+    {tl.buckets.map((b, i) => {
+      const h = tl.max ? (b.count / tl.max) * (base - 16) : 0;
+      const x = pad + slot * i + (slot - bw) / 2;
+      const cx = r1(x + bw / 2);
+      return (
+        <g>
+          <title>{b.full}: {b.count} máquina{b.count !== 1 ? "s" : ""}</title>
+          {b.count > 0 && <rect x={r1(x)} y={r1(base - h)} width={r1(bw)} height={r1(h)} rx="2" fill="var(--color-accent)" />}
+          {b.count > 0 && n <= 14 && <text x={cx} y={r1(base - h - 4)} text-anchor="middle" font-size="9" fill="var(--color-text-muted)">{b.count}</text>}
+          <text x={cx} y={base + 12} text-anchor="middle" font-size="9" fill="var(--color-text-muted)">{b.label}</text>
+          {b.sub && <text x={r1(pad + slot * i + 1)} y={base + 24} font-size="9" font-weight="600" fill="var(--color-text)">{b.sub}</text>}
+        </g>
+      );
+    })}
+  </svg>
+) : <p class="text-step--1 text-text-muted">Añade <code>date:</code> al front-matter para verlas en el tiempo.</p>}

@@ -1,0 +1,75 @@
+---
+// Layout común: SEO, Open Graph, JSON-LD, tema sin parpadeo, paleta Ctrl+K.
+import { preload } from "../styles/fonts";
+import "../styles/global.css";
+import "../styles/site.css";
+import { site } from "../site";
+import { absolute, url } from "../lib/helpers";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Palette from "../components/Palette.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: "website" | "article" | "profile";
+  jsonLd?: object | object[];
+  noindex?: boolean;
+  bare?: boolean;
+}
+const { title, description = site.description, ogImage = "/og.png", ogType = "website", jsonLd, noindex = false, bare = false } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · HTB Writeups`;
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ""), "") || "/";
+const canonical = absolute(path);
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+<!doctype html>
+<html lang={site.lang} data-theme={site.defaultTheme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {preload.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" />
+    <link rel="sitemap" href={url("/sitemap-index.xml")} />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} · writeups`} href={url("/rss.xml")} />
+    <meta name="theme-color" content="#16191f" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={`HTB Writeups · ${site.name}`} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absolute(ogImage)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="es_ES" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+
+    <script is:inline>
+      // Antes de pintar: tema guardado o el del sistema (evita el parpadeo)
+      try {
+        const t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body class="min-h-dvh flex flex-col">
+    {!bare && (
+      <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-accent focus:text-on-accent focus:px-4 focus:py-2 focus:rounded-md">
+        Saltar al contenido
+      </a>
+    )}
+    {!bare && <Header />}
+    <main id="main" class="flex-1"><slot /></main>
+    {!bare && <Footer />}
+    {!bare && <Palette />}
+  </body>
+</html>

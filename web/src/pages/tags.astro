@@ -1,0 +1,93 @@
+---
+// Etiquetas (vista visual). Conserva los bloques de la web anterior: espectro de dificultad,
+// SO, plataforma, matriz SO × dificultad y nube de técnicas. Todo enlaza a la rejilla filtrada.
+import Base from "../layouts/Base.astro";
+import { filterUrl } from "../lib/helpers";
+import { getMachines, breakdown, matrix, techniqueCloud, OS_VALUES, DIFFICULTIES, PLATFORMS } from "../lib/machines";
+const machines = await getMachines();
+const byDiff = breakdown(machines, "difficulty", DIFFICULTIES);
+const byOs = breakdown(machines, "os", OS_VALUES);
+const byPlatform = breakdown(machines, "platform", PLATFORMS);
+const mx = matrix(machines);
+const tech = techniqueCloud(machines);
+const sizes = ["", "text-step--1", "text-step-0", "text-step-1", "text-step-2"];
+---
+<Base title="Etiquetas" description={`Explora los ${machines.length} writeups por sistema operativo, dificultad, plataforma y técnica.`}>
+  <div class="container-page section">
+    <p class="meta">grep -rh "tags:" machines/ | sort | uniq -c</p>
+    <h1 class="mt-3">Etiquetas</h1>
+    <p class="mt-4 measure text-step-1 text-text-muted">
+      Explora los writeups por <strong class="text-text">sistema operativo</strong>, <strong class="text-text">dificultad</strong> y
+      {" "}<strong class="text-text">técnica</strong>. Cada bloque abre la lista de máquinas ya filtrada.
+    </p>
+
+    <section aria-labelledby="ex-spectrum" class="mt-14">
+      <div class="flex items-baseline justify-between"><h2 id="ex-spectrum" class="text-step-2">Espectro de dificultad</h2><p class="meta">{machines.length} máquinas</p></div>
+      <div class="mt-5 flex h-4 overflow-hidden rounded-full border border-border">
+        {byDiff.map((d) => (
+          <a href={filterUrl({ difficulty: d.name })} class={`d-${d.diffClass} block h-full`} style={`flex-grow:${d.count}; background:var(--d)`} title={`${d.name}: ${d.count} (${d.pct} %)`}>
+            <span class="sr-only">{d.name}: {d.count}</span>
+          </a>
+        ))}
+      </div>
+      <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-step--1">
+        {byDiff.map((d) => <li class={`d-${d.diffClass} flex items-center gap-2`}><span class="size-2.5 rounded-full" style="background:var(--d)" aria-hidden="true"></span>{d.name} <b>{Math.round(d.pct)} %</b></li>)}
+      </ul>
+    </section>
+
+    <div class="mt-14 grid gap-10 md:grid-cols-2">
+      {[["Sistema operativo", "os", byOs], ["Plataforma", "q", byPlatform]].map(([title, param, rows]) => (
+        <section>
+          <h2 class="text-step-2">{title}</h2>
+          <div class="mt-5 grid gap-3 sm:grid-cols-2">
+            {(rows as typeof byOs).map((r) => (
+              <a href={filterUrl({ [param as string]: r.name })} class="lift rounded-lg border border-border bg-surface p-4 no-underline hover:border-accent">
+                <span class="flex items-baseline justify-between"><span class="font-semibold">{r.name}</span><span class="font-display text-step-3">{r.count}</span></span>
+                <span class="mt-3 block h-1 rounded-full bg-surface-2" aria-hidden="true"><span class="block h-full rounded-full bg-accent" style={`width:${r.pct}%`}></span></span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <section aria-labelledby="ex-matrix" class="mt-14">
+      <div class="flex items-baseline justify-between gap-4"><h2 id="ex-matrix" class="text-step-2">SO × dificultad</h2><p class="meta">Pulsa una celda para ver esas máquinas</p></div>
+      <div class="mt-5 overflow-x-auto">
+        <table class="w-full min-w-[28rem] border-collapse text-step--1">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Sistema operativo</span></th>
+              {mx.diffs.map((d) => <th scope="col" class={`d-${d.diffClass} p-2 text-left font-normal text-text-muted`}><span class="mr-1.5 inline-block size-2 rounded-full" style="background:var(--d)" aria-hidden="true"></span>{d.name}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {mx.rows.map((row) => (
+              <tr class="border-t border-border">
+                <th scope="row" class="p-2 text-left font-semibold">{row.os}</th>
+                {row.cells.map((c) => (
+                  <td class="p-1.5">
+                    {c.count ? (
+                      <a href={filterUrl({ os: row.os, difficulty: c.difficulty })} title={`${row.os} · ${c.difficulty}: ${c.count}`}
+                         class="grid h-11 place-items-center rounded-md font-semibold no-underline"
+                         style={`background: color-mix(in oklch, var(--color-accent) ${12 + c.level * 18}%, transparent)`}>{c.count}</a>
+                    ) : <span class="grid h-11 place-items-center text-text-muted" aria-label="ninguna">·</span>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="ex-tech" class="mt-14">
+      <div class="flex items-baseline justify-between gap-4"><h2 id="ex-tech" class="text-step-2">Técnicas</h2><p class="meta">{tech.total} técnicas</p></div>
+      <ul class="mt-5 flex flex-wrap gap-2" lang="en">
+        {tech.items.map((t) => (
+          <li><a href={filterUrl({ q: t.name })} class:list={["badge hover:text-accent-text", sizes[t.level]]}>{t.name}<b class="text-text-muted">{t.count}</b></a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>

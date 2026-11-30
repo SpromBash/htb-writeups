@@ -1,0 +1,78 @@
+---
+// Cómo está hecha la web. Contenido de machines/how-it-works.md actualizado a Astro;
+// se conserva el historial de problemas resueltos (de la etapa MkDocs).
+import Base from "../layouts/Base.astro";
+import { site } from "../site";
+const steps = [
+  ["Writeup en Markdown", "machines/<maquina>/README.md"],
+  ["git push a main", "un commit = una publicación"],
+  ["GitHub Actions", ".github/workflows/deploy.yml"],
+  ["Astro + Pagefind", "HTML estático + índice de búsqueda"],
+  ["GitHub Pages", "sprombash.github.io/htb-writeups"],
+];
+const decisions = [
+  ["Astro como generador", "Genera HTML estático (casi sin JavaScript), con libertad total de diseño. Sustituye a MkDocs Material, que entró en modo mantenimiento en noviembre de 2025."],
+  ["Writeups en la raíz (machines/)", "GitHub y la web leen exactamente los mismos archivos: una sola fuente de verdad. La web vive aparte, en web/."],
+  ["Colección de contenido", "Astro lee el front-matter de cada README (título, etiquetas, fecha, técnicas) y lo valida. Si falta un dato, la build avisa."],
+  ["Mismas URLs que antes", "Cada máquina sigue en /<maquina>/ y las anclas de las secciones se generan con el mismo algoritmo que usaba MkDocs, para no romper enlaces."],
+  ["Pagefind para buscar", "El índice de búsqueda se crea en la build y se sirve como archivos estáticos: sin servidor ni servicios de terceros."],
+  ["Fuentes autoalojadas", "Las tipografías se sirven desde la propia web (Fontsource), sin enviar la IP de los visitantes a Google."],
+  ["GitHub Actions para desplegar", "Publicar no requiere ningún paso manual: el push es la publicación."],
+];
+---
+<Base title="Cómo está hecha esta web" description="Cómo se genera y se publica esta web de writeups: Markdown, Astro, Pagefind, GitHub Actions y GitHub Pages.">
+  <article class="container-page section" data-pagefind-body>
+    <p class="eyebrow">Detrás de la web</p>
+    <h1 class="mt-3">Cómo está hecha esta web</h1>
+    <p class="mt-5 measure text-step-1 text-text-muted">
+      Esta web no se edita a mano: se <strong class="text-text">genera sola</strong> a partir de los writeups en Markdown
+      del repositorio. Cada vez que subo una máquina nueva, la web se reconstruye y se publica automáticamente.
+    </p>
+
+    <section aria-labelledby="flujo" class="mt-16">
+      <h2 id="flujo">El flujo</h2>
+      <ol class="mt-8 grid gap-3 md:grid-cols-5">
+        {steps.map(([t, d], i) => (
+          <li class="relative rounded-md border border-border bg-surface p-4">
+            <span class="meta text-accent-text">{String(i + 1).padStart(2, "0")}</span>
+            <p class="mt-1 font-semibold">{t}</p>
+            <p class="mt-1 font-mono text-[0.75rem] break-words text-text-muted">{d}</p>
+            {i < steps.length - 1 && <span aria-hidden="true" class="absolute -right-3 top-1/2 hidden -translate-y-1/2 text-text-muted md:block">→</span>}
+          </li>
+        ))}
+      </ol>
+      <p class="mt-6 measure text-text-muted">En 1–2 minutos desde el push, la máquina aparece en la portada, en las estadísticas, en Etiquetas y en el buscador.</p>
+    </section>
+
+    <section aria-labelledby="decisiones" class="mt-16">
+      <h2 id="decisiones">Decisiones técnicas</h2>
+      <dl class="mt-8 divide-y divide-border border-y border-border">
+        {decisions.map(([t, d]) => (
+          <div class="grid gap-2 py-5 md:grid-cols-[18rem_1fr] md:gap-8">
+            <dt class="font-semibold">{t}</dt><dd class="text-text-muted">{d}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section aria-labelledby="problemas" class="mt-16 measure">
+      <h2 id="problemas">Problemas que resolví al montarla</h2>
+      <ul class="mt-6 list-disc space-y-4 pl-5 marker:text-text-muted">
+        <li><strong>Python y Git no se reconocían en Windows.</strong> Tras instalarlos con <code>winget</code>, la terminal abierta no veía el PATH nuevo, y un alias de Microsoft Store secuestraba el comando <code>python</code>. Solución: reabrir la terminal y usar el lanzador <code>py -m</code>.</li>
+        <li><strong>Iconos que salían como texto</strong> (etapa MkDocs). Faltaba activar la extensión <code>pymdownx.emoji</code> con el índice de iconos de Material.</li>
+        <li><strong>Los workflows fallaban en 5 segundos.</strong> La anotación del job decía que la cuenta estaba bloqueada por facturación: había presupuestos de Actions a $0 que bloqueaban el uso. Tras añadir un método de pago y eliminar el presupuesto, el despliegue funcionó. <em>Lección: leer siempre las anotaciones del job antes de tocar la configuración.</em></li>
+        <li><strong>Migración de MkDocs a Astro sin romper enlaces.</strong> Astro genera las anclas de los títulos de otra forma (<code>concepts--tools</code> frente a <code>concepts-tools</code>). Un plugin propio replica el algoritmo de Python-Markdown y un script compara las anclas de la web antigua con las de la nueva.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="nueva" class="mt-16 measure">
+      <h2 id="nueva">Añadir una máquina nueva</h2>
+      <ol class="mt-6 list-decimal space-y-3 pl-5 marker:text-text-muted">
+        <li>Crear <code>machines/&lt;maquina&gt;/README.md</code> con su front-matter (<code>title</code>, <code>tags</code>, <code>date</code>, <code>techniques</code>; opcional <code>video</code>).</li>
+        <li>Comprobarla en local: <code>cd web &amp;&amp; npm run build</code> (avisa si falta algún dato).</li>
+        <li><code>git add</code>, <code>git commit</code> y <code>git push</code>. El resto es automático.</li>
+      </ol>
+      <p class="mt-6">El código completo está en el <a href={site.links.repo}>repositorio</a>.</p>
+    </section>
+  </article>
+</Base>

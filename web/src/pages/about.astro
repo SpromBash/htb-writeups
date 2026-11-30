@@ -1,0 +1,58 @@
+---
+// Sobre mí. Texto conservado de machines/about.md (versión MkDocs) y ampliado para reclutadores.
+import Base from "../layouts/Base.astro";
+import Button from "../components/Button.astro";
+import { site } from "../site";
+import { url } from "../lib/helpers";
+import { profilePage } from "../lib/schema";
+import { getMachines, techniqueCloud } from "../lib/machines";
+const machines = await getMachines();
+const tech = techniqueCloud(machines);
+---
+<Base title="Sobre mí" description={`Quién es ${site.name}: ${site.role}. Writeups de Hack The Box y herramientas propias de ciberseguridad.`} ogType="profile" jsonLd={profilePage()}>
+  <div class="container-page section" data-pagefind-body>
+    <div class="grid gap-10 md:grid-cols-[auto_1fr] md:items-center">
+      <div class="grid size-28 place-items-center rounded-lg border border-border bg-surface font-display text-step-4 text-accent-text" aria-hidden="true">SP</div>
+      <div>
+        <p class="meta">whoami</p>
+        <h1 class="mt-2">{site.name}</h1>
+        <p class="mt-3 text-step-1 text-text-muted">
+          También firmo como <strong class="text-text">{site.alias}</strong>: es mi usuario de hacking y de proyectos de ciberseguridad.
+        </p>
+        <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+          <li><span class="meta">GitHub</span> · <a href={site.links.github} rel="me noopener" target="_blank">github.com/SpromBash</a></li>
+          <li><span class="meta">LinkedIn</span> · <a href={site.links.linkedin} rel="me noopener" target="_blank">linkedin.com/in/tecen-diaz</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <section aria-labelledby="perfil" class="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[1fr_1.4fr]">
+      <h2 id="perfil">Perfil</h2>
+      <div class="measure space-y-4 text-step-1">
+        <p>{site.role}. Aprendo resolviendo máquinas de Hack The Box y documento cada una con el mismo método: enumeración, hipótesis, explotación, escalada y, sobre todo, <strong>qué falló y por qué</strong>.</p>
+        <p class="text-step-0 text-text-muted">Llevo {machines.length} writeups publicados y {tech.total} técnicas distintas documentadas. Cuando una tarea se repite, la automatizo: de ahí salen <a href={url("/tools/")}>mis herramientas</a>.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="proyecto" class="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[1fr_1.4fr]">
+      <h2 id="proyecto">El proyecto</h2>
+      <div class="measure space-y-4">
+        <p class="text-step-1">
+          Esta web reúne mis writeups de máquinas de <strong>Hack The Box</strong>: solo de <em>Starting Point</em>{" "}
+          y de máquinas retiradas, que son las que se pueden publicar. Cada writeup sigue la misma
+          estructura, de la enumeración inicial a la escalada de privilegios, y nunca incluye flags,
+          hashes ni contraseñas reales.
+        </p>
+        <ul class="grid gap-4 pt-4 sm:grid-cols-3">
+          <li class="rounded-md border border-border bg-surface p-4"><p class="font-semibold">Una sola fuente de verdad</p><p class="mt-1 text-step--1 text-text-muted">Cada máquina es un archivo Markdown en <code>machines/</code>. GitHub y esta web leen los mismos archivos.</p></li>
+          <li class="rounded-md border border-border bg-surface p-4"><p class="font-semibold">Datos generados, no escritos a mano</p><p class="mt-1 text-step--1 text-text-muted">Rejilla, estadísticas y etiquetas salen del front-matter de cada writeup durante la build.</p></li>
+          <li class="rounded-md border border-border bg-surface p-4"><p class="font-semibold">Publicar es hacer push</p><p class="mt-1 text-step--1 text-text-muted">GitHub Actions construye la web con Astro y la despliega en GitHub Pages.</p></li>
+        </ul>
+        <div class="flex flex-wrap gap-3 pt-6">
+          <Button href="/#maquinas">Ver las máquinas</Button>
+          <Button href="/how-it-works/" variant="secondary">Cómo está hecha esta web</Button>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>

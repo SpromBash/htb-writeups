@@ -1,0 +1,140 @@
+---
+// Página de cada writeup: /<maquina>/ (misma URL que en MkDocs).
+// El contenido del README se muestra tal cual; aquí solo se añade el marco.
+import { render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import AttackChain from "../components/AttackChain.astro";
+import Toc from "../components/Toc.astro";
+import MachineVideo from "../components/MachineVideo.astro";
+import MachineCard from "../components/MachineCard.astro";
+import { site } from "../site";
+import { url, filterUrl } from "../lib/helpers";
+import { techArticle } from "../lib/schema";
+import { getMachines, type Machine } from "../lib/machines";
+import { pymdSlugify } from "../lib/rehype-pymd-slug.mjs";
+
+export async function getStaticPaths() {
+  const machines = await getMachines();
+  return machines.map((m, i) => ({
+    params: { slug: m.slug },
+    props: { m, newer: machines[i - 1], older: machines[i + 1], all: machines },
+  }));
+}
+interface Props { m: Machine; newer?: Machine; older?: Machine; all: Machine[] }
+const { m, newer, older, all } = Astro.props;
+const { Content, headings } = await render(m.entry);
+
+// El título largo es el H1 del propio README ("Oopsie — Hack The Box (Starting Point, Tier 2)").
+// Se pinta en la cabecera (con el mismo id que en MkDocs) y se quita del cuerpo para no tener dos H1.
+const h1 = m.entry.body?.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? m.title;
+const related = all
+  .filter((o) => o.slug !== m.slug)
+  .map((o) => ({ o, shared: o.techniques.filter((t) => m.techniques.includes(t)).length + (o.os === m.os ? 0.5 : 0) }))
+  .sort((a, b) => b.shared - a.shared)
+  .slice(0, 3)
+  .map((r) => r.o);
+const description = `Writeup de ${m.title} (Hack The Box, ${m.os}, ${m.difficulty}): ${m.techniques.join(", ")}. Paso a paso y con el razonamiento completo.`.slice(0, 160);
+const v = m.entry.data;
+---
+<Base title={`${m.title} · writeup`} description={description} ogType="article" jsonLd={techArticle(m)}>
+  <div class="container-page pt-8" data-pagefind-body>
+    <a href={url("/#maquinas")} class="meta no-underline hover:text-text" data-pagefind-ignore>← Todas las máquinas</a>
+
+    <header class:list={["mt-6 border-b border-border pb-8", `d-${m.diffClass}`]}>
+      <div class="flex flex-wrap gap-2" data-pagefind-ignore>
+        <a class="badge" href={filterUrl({ os: m.os })}>{m.os}</a>
+        <a class="badge badge-diff" href={filterUrl({ difficulty: m.difficulty })}>{m.difficulty}</a>
+        {m.platform && <a class="badge" href={filterUrl({ q: m.platform })}>{m.platform}</a>}
+        <span class="badge">Hack The Box</span>
+        <span class="badge">por {site.author}</span>
+        {m.dateISO && <span class="badge"><time datetime={m.dateISO}>{m.dateLabel}</time></span>}
+        <span class="badge">{m.readingMinutes} min de lectura</span>
+      </div>
+      <h1 id={pymdSlugify(h1)} lang="en" class="mt-6 max-w-[22ch] text-[length:clamp(2.2rem,5vw,3.6rem)]" data-pagefind-meta="title">{h1}</h1>
+    </header>
+
+    {m.techniques.length > 0 && (
+      <section aria-labelledby="chain-title" class="mt-8" data-pagefind-ignore>
+        <h2 id="chain-title" class="eyebrow mb-3">Cadena de ataque</h2>
+        <AttackChain techniques={m.techniques} />
+      </section>
+    )}
+
+    {v.video && (
+      <section aria-label="Vídeo" class="mt-10" data-pagefind-ignore>
+        <MachineVideo slug={m.slug} title={m.title} video={v.video} poster={v.poster} captions={v.captions} />
+      </section>
+    )}
+
+    <div class="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_15rem]">
+      <div class="min-w-0">
+        <div class="mb-8" data-pagefind-ignore><Toc headings={headings} mobile /></div>
+        <article class="prose measure" lang="en">
+          <Content />
+        </article>
+      </div>
+      <aside class="sticky top-24 hidden max-h-[calc(100dvh-7rem)] self-start overflow-y-auto lg:block" data-pagefind-ignore>
+        <Toc headings={headings} />
+      </aside>
+    </div>
+  </div>
+
+  <div class="container-page mt-16" data-pagefind-ignore>
+    <nav aria-label="Más writeups" class="grid gap-4 border-t border-border pt-8 sm:grid-cols-2">
+      {older ? (
+        <a href={url(`/${older.slug}/`)} class="lift rounded-lg border border-border p-5 no-underline hover:border-accent">
+          <span class="meta">← Anterior</span><span class="mt-1 block font-display text-step-1">{older.title}</span>
+        </a>
+      ) : <span></span>}
+      {newer && (
+        <a href={url(`/${newer.slug}/`)} class="lift rounded-lg border border-border p-5 text-right no-underline hover:border-accent">
+          <span class="meta">Siguiente →</span><span class="mt-1 block font-display text-step-1">{newer.title}</span>
+        </a>
+      )}
+    </nav>
+
+    {related.length > 0 && (
+      <section aria-labelledby="related-title" class="mt-16">
+        <h2 id="related-title" class="text-step-2">Máquinas relacionadas</h2>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((o) => <MachineCard m={o} />)}
+        </div>
+      </section>
+    )}
+  </div>
+</Base>
+
+<script>
+  // 1) Botón "Copiar" en cada bloque de código
+  document.querySelectorAll<HTMLPreElement>(".prose pre").forEach((pre) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copiar";
+    btn.setAttribute("aria-label", "Copiar el código");
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector("code")?.innerText ?? pre.innerText);
+        btn.textContent = "Copiado";
+      } catch { btn.textContent = "Error"; }
+      setTimeout(() => (btn.textContent = "Copiar"), 1600);
+    });
+    const wrap = document.createElement("div");
+    wrap.className = "code-wrap";
+    pre.replaceWith(wrap);
+    wrap.append(pre, btn);
+  });
+
+  // 2) Índice lateral: marca la sección que se está leyendo
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>("aside .toc a")].map((a) => [a.hash.slice(1), a]));
+  if (links.size) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach((a) => a.removeAttribute("aria-current"));
+        links.get(e.target.id)?.setAttribute("aria-current", "true");
+      }
+    }, { rootMargin: "-80px 0px -70% 0px" });
+    document.querySelectorAll(".prose h2[id], .prose h3[id]").forEach((h) => io.observe(h));
+  }
+</script>

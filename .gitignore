@@ -1,9 +1,15 @@
-# Salida de compilación de MkDocs
+# Web (Astro): dependencias, build e informes de calidad
+node_modules/
+web/dist/
+web/.astro/
+web/.quality/
+
+# Salida de compilación antigua de MkDocs (ya no se usa)
 site/
 _site/
 .cache/
 
-# Python
+# Python (herramientas locales)
 __pycache__/
 *.pyc
 .venv/
@@ -13,4 +19,5 @@ venv/
 *.ovpn
 .env
 *.env
+!.env.example
 secrets*

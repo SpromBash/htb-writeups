@@ -1,0 +1,35 @@
+---
+import { site } from "../site";
+import { url } from "../lib/helpers";
+const year = new Date().getFullYear();
+---
+<footer class="mt-24 border-t border-border bg-surface text-step--1">
+  <div class="container-page grid gap-8 py-12 md:grid-cols-[2fr_1fr_1fr]">
+    <div>
+      <p class="font-display text-step-1 weight-display">{site.name}</p>
+      <p class="mt-2 max-w-md text-text-muted">
+        Documentación educativa. Todo el trabajo se hace en laboratorios autorizados de Hack The Box
+        (Starting Point y máquinas retiradas) y nunca incluye flags, hashes ni contraseñas reales.
+      </p>
+    </div>
+    <nav aria-label="Secciones">
+      <p class="eyebrow mb-3">Web</p>
+      <ul class="space-y-2">
+        {site.nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
+        <li><a href={url("/how-it-works/")}>Cómo está hecha</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Contacto">
+      <p class="eyebrow mb-3">Contacto</p>
+      <ul class="space-y-2">
+        <li><a href={site.links.linkedin} rel="noopener noreferrer me" target="_blank">LinkedIn</a></li>
+        <li><a href={site.links.github} rel="noopener noreferrer me" target="_blank">GitHub</a></li>
+        <li><a href={site.links.repo} rel="noopener noreferrer" target="_blank">Código de esta web</a></li>
+        <li><a href={url("/rss.xml")}>RSS</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container-page border-t border-border py-5 text-text-muted">
+    © {year} {site.name} · Hack The Box es una marca de Hack The Box Ltd.; esta web no está afiliada.
+  </div>
+</footer>

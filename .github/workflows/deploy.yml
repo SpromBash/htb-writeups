@@ -1,6 +1,6 @@
 name: Deploy site
 
-# Se ejecuta en cada push a main: reconstruye la web y la publica en GitHub Pages.
+# Se ejecuta en cada push a main: reconstruye la web (Astro + Pagefind) y la publica en GitHub Pages.
 # Este archivo es lo que hace que, al subir un writeup, la web se actualice sola.
 on:
   push:
@@ -19,16 +19,21 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web   # la web vive en web/; los writeups siguen en machines/
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-node@v7
         with:
-          python-version: "3.x"
-      - run: pip install -r requirements.txt
-      - run: mkdocs build --site-dir _site
+          node-version: 24                       # Astro 7 necesita Node >= 22.23
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci                              # instala exactamente las versiones del package-lock.json
+      - run: npm run build                       # astro build && pagefind --site dist
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: web/dist
 
   deploy:
     needs: build

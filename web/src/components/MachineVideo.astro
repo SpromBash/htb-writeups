@@ -1,0 +1,19 @@
+---
+// Vídeo corto por máquina (MP4 vertical 4:5, 60–75 s). Se activa con `video:` en el front-matter.
+// preload="none" + póster: no descarga nada hasta que se pulsa play (no penaliza el rendimiento).
+import { url } from "../lib/helpers";
+interface Props { slug: string; title: string; video: string; poster?: string; captions?: string }
+const { slug, title, video, poster, captions } = Astro.props;
+const src = (f: string) => (/^https?:/.test(f) ? f : url(`/${slug}/${f}`));
+---
+<figure class="mx-auto w-full max-w-[22rem]">
+  <video controls playsinline preload="none" width="1080" height="1350"
+         poster={poster ? src(poster) : undefined}
+         class="aspect-[4/5] h-auto w-full rounded-lg border border-border bg-surface-2"
+         aria-label={`Vídeo resumen de la máquina ${title}`}>
+    <source src={src(video)} type="video/mp4" />
+    {captions && <track kind="captions" src={src(captions)} srclang="es" label="Español" default />}
+    Tu navegador no puede reproducir el vídeo. <a href={src(video)}>Descárgalo aquí</a>.
+  </video>
+  <figcaption class="mt-2 text-center meta">Resumen en vídeo · {title}</figcaption>
+</figure>
