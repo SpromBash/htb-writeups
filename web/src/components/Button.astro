@@ -10,9 +10,10 @@ interface Props {
   [key: string]: unknown;
 }
 const { href, variant = "primary", size = "md", external = false, class: cls = "", ...rest } = Astro.props;
+// primary/secondary = mismo botón que el portfolio (píldora con relleno que sube al pasar el ratón: .btn en site.css)
 const variants = {
-  primary: "bg-accent text-on-accent hover:brightness-95",
-  secondary: "border border-text text-text hover:bg-text hover:text-bg",
+  primary: "btn btn--primary",
+  secondary: "btn btn--ghost",
   ghost: "text-text underline underline-offset-4 decoration-1 hover:decoration-2",
 };
 // El "ghost" es un enlace subrayado: sin relleno lateral para que alinee con el texto.
@@ -21,7 +22,7 @@ const padX = variant === "ghost" ? "" : { sm: "px-4", md: "px-6", lg: "px-8" }[s
 ---
 <a
   href={url(href)}
-  class:list={["inline-flex items-center justify-center gap-2 rounded-md font-semibold no-underline transition-[filter,background-color,color] duration-[var(--duration-fast)]", variants[variant], sizes[size], padX, cls]}
+  class:list={["inline-flex items-center justify-center gap-2 font-semibold no-underline", variant === "ghost" ? "rounded-md" : "", variants[variant], sizes[size], padX, cls]}
   {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
   {...rest}
 ><slot /></a>

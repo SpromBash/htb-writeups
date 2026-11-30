@@ -1,6 +1,7 @@
 @import "tailwindcss";
-/* theme.css lo genera scripts/build-tokens.mjs desde styles/<estilo>.md (no editar a mano) */
-@import "./theme.css";
+/* Sistema de diseño COMPARTIDO con el portfolio (sprombash.github.io). No editar aquí:
+   la fuente es SPROMbash.github.io/design-tokens/ y se trae con `npm run sync:design`. */
+@import "../../design-tokens/tokens.css";
 
 /* Registra en Tailwind los nombres del contrato de tokens (styles/README.md).
    Los valores reales vienen de theme.css, que no está en una capa y por eso gana.
@@ -48,6 +49,10 @@
   --step-5: calc(var(--step-4) * var(--text-ratio));
   --step-6: calc(var(--step-5) * var(--text-ratio));
 }
+
+/* Transición entre páginas del mismo origen (writeups ↔ portfolio), sin JS. Se desactiva con reduced-motion. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 @layer base {
   html { color-scheme: light; -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }

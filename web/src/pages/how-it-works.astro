@@ -11,6 +11,10 @@ const steps = [
   ["GitHub Pages", "sprombash.github.io/htb-writeups"],
 ];
 const decisions = [
+  ["Sin flags, hashes ni contraseñas", "Solo máquinas de Starting Point y retiradas, que se pueden publicar. Los writeups nunca incluyen flags, hashes ni contraseñas reales: donde haría falta, aparece <REDACTED>."],
+  ["Una sola web con el portfolio", "Colores, fuentes, menú y pie salen de los mismos design-tokens que sprombash.github.io (se sincronizan con npm run sync:design). Por eso las dos webs parecen una."],
+  ["Interfaz en español, writeups en inglés", "Los writeups se escriben en inglés, como la documentación técnica del sector; cada uno lleva lang=\"en\" y una etiqueta EN. La interfaz, los resúmenes y la navegación están en español."],
+  ["machines.json para el portfolio", "La build publica /htb-writeups/machines.json con los datos de cada máquina; el portfolio lo lee al construirse, así que la lista de writeups solo se mantiene aquí."],
   ["Astro como generador", "Genera HTML estático (casi sin JavaScript), con libertad total de diseño. Sustituye a MkDocs Material, que entró en modo mantenimiento en noviembre de 2025."],
   ["Writeups en la raíz (machines/)", "GitHub y la web leen exactamente los mismos archivos: una sola fuente de verdad. La web vive aparte, en web/."],
   ["Colección de contenido", "Astro lee el front-matter de cada README (título, etiquetas, fecha, técnicas) y lo valida. Si falta un dato, la build avisa."],

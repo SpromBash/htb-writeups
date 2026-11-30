@@ -7,11 +7,13 @@ const machines = await getMachines();
 const tech = techniqueCloud(machines);
 ---
 <Base title="OG" noindex bare>
+  <!-- La imagen para compartir siempre en oscuro (identidad de la marca), sea cual sea el tema del sistema -->
+  <script is:inline>document.documentElement.dataset.theme = "dark";</script>
   <div id="og" class="relative flex h-[630px] w-[1200px] flex-col justify-between overflow-hidden bg-bg p-20">
     <div class="grid-dots absolute inset-0" aria-hidden="true"></div>
     <p class="meta relative text-[20px]">{site.name} · {site.role}</p>
     <div class="relative">
-      <p class="font-display text-[84px] leading-[1.02] weight-display tracking-display max-w-[980px]">Hack The Box, <span class="text-accent-text">máquina a máquina</span></p>
+      <p class="font-display text-[104px] leading-[.92] font-bold uppercase tracking-[-0.045em] max-w-[1000px]">Hack The Box,<br /><span class="text-accent-text">máquina a máquina</span></p>
       <p class="mt-6 text-[30px] text-text-muted">Writeups paso a paso, con el razonamiento completo · herramientas propias</p>
     </div>
     <p class="meta relative text-[20px]">sprombash.github.io/htb-writeups</p>

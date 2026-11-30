@@ -1,49 +1,95 @@
 ---
-// Cabecera fija: marca, navegación, buscador (Ctrl+K) y cambio de tema.
-// En móvil, la navegación va en un <details> (sin JavaScript, accesible con teclado).
-import { site } from "../site";
+// Cabecera COMPARTIDA con el portfolio: mismo menú numerado (design-tokens/nav.json), misma marca.
+// Aquí "03 Writeups" es la sección actual. Debajo, una franja con las secciones propias de esta web.
+// En móvil, el menú principal va en una barra fija abajo (como en el portfolio).
+import { site, shared } from "../site";
 import { url } from "../lib/helpers";
-import ThemeToggle from "./ThemeToggle.astro";
 const path = Astro.url.pathname;
-const isActive = (href: string) => !href.includes("#") && path.startsWith(url(href));
+// Las rutas de nav.json son absolutas desde la raíz del dominio → URL completa (son del portfolio)
+const abs = (h: string) => new URL(h, site.url).href;
+const isWriteups = (h: string) => h.startsWith("/htb-writeups");
+const localActive = (href: string) => !href.includes("#") && path.startsWith(url(href));
+const { brand, nav } = shared;
 ---
-<header class="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur">
-  <div class="container-page flex h-16 items-center justify-between gap-4">
-    <a href={url("/")} class="group flex items-baseline gap-2 no-underline">
-      <span class="font-display text-step-1 weight-display tracking-display">{site.name}</span>
-      <span class="hidden font-mono text-[0.75rem] uppercase tracking-[0.08em] text-text-muted sm:inline">htb-writeups</span>
-    </a>
-
-    <nav aria-label="Principal" class="hidden md:block">
-      <ul class="flex items-center gap-6 text-step--1">
-        {site.nav.map((item) => (
-          <li>
-            <a href={url(item.href)} aria-current={isActive(item.href) ? "page" : undefined}
-               class="no-underline text-text-muted hover:text-text aria-[current=page]:text-text">{item.label}</a>
-          </li>
+<header class="hdr" data-nav>
+  <div class="container-page hdr__in">
+    <a class="brand" href={abs(brand.href)}>{brand.label}<b>{brand.accent}</b>{brand.suffix}<span class="sr-only">, portfolio</span></a>
+    <nav aria-label="Principal" class="main">
+      <ol>
+        {nav.map((i) => (
+          <li><a href={isWriteups(i.href) ? url("/") : abs(i.href)} aria-current={isWriteups(i.href) ? "page" : undefined}><span aria-hidden="true">{i.n}</span>{i.label}</a></li>
         ))}
-      </ul>
+      </ol>
     </nav>
-
-    <div class="flex items-center gap-2">
-      <button type="button" data-palette-open
-              class="flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-step--1 text-text-muted hover:border-text-muted hover:text-text">
+    <div class="tools">
+      <button type="button" data-palette-open class="search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <span class="hidden sm:inline">Buscar</span>
+        <span class="lbl">Buscar</span>
         <kbd class="kbd hidden lg:inline-flex">Ctrl K</kbd>
-        <span class="sr-only sm:hidden">Buscar</span>
       </button>
-      <ThemeToggle />
-      <details class="relative md:hidden">
-        <summary class="grid size-11 cursor-pointer list-none place-items-center rounded-md border border-border" aria-label="Abrir menú">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </summary>
-        <ul class="absolute right-0 mt-2 w-56 rounded-md border border-border bg-surface p-2 shadow-lg">
-          {site.nav.map((item) => (
-            <li><a href={url(item.href)} class="block rounded-sm px-3 py-3 no-underline hover:bg-surface-2">{item.label}</a></li>
-          ))}
-        </ul>
-      </details>
+      <button class="theme" type="button" data-theme-toggle aria-label="Cambiar tema claro/oscuro" title="Cambiar tema">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      </button>
     </div>
   </div>
+  <nav aria-label="Secciones de los writeups" class="sub">
+    <div class="container-page sub__in">
+      <span class="meta sub__t" aria-hidden="true">htb-writeups /</span>
+      <ul>
+        {site.nav.map((item) => <li><a href={url(item.href)} aria-current={localActive(item.href) ? "page" : undefined}>{item.label}</a></li>)}
+      </ul>
+    </div>
+  </nav>
 </header>
+
+<style>
+  /* Mismo diseño que el menú del portfolio (SPROMbash.github.io/src/components/Nav.astro).
+     El desenfoque va en ::before para no crear un bloque contenedor: la barra fija de móvil se pega a la pantalla. */
+  .hdr { position: sticky; top: 0; z-index: 40; }
+  .hdr::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in oklch, var(--color-bg) 85%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-border); }
+  .hdr__in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4rem; }
+  .brand { font: 700 1rem/1 var(--font-mono); text-decoration: none; letter-spacing: .02em; padding: .5rem 0; white-space: nowrap; }
+  .brand b { color: var(--color-accent-text); font-weight: 700; margin: 0 .15rem; }
+  .main ol { display: flex; gap: clamp(.75rem, 2.5vw, 2rem); list-style: none; margin: 0; padding: 0; }
+  .main a { display: inline-flex; gap: .45rem; align-items: baseline; text-decoration: none; font: 500 .875rem/1 var(--font-body); padding: .6rem 0; position: relative; }
+  .main a span { font: 500 .7rem/1 var(--font-mono); color: var(--color-accent-text); }
+  .main a::after { content: ""; position: absolute; left: 0; right: 0; bottom: .25rem; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 600ms var(--ease-expo); }
+  .main a:hover::after, .main a[aria-current]::after { transform: scaleX(1); transform-origin: left; }
+  .tools { display: flex; align-items: center; gap: .5rem; }
+  .search { display: flex; min-height: 2.75rem; align-items: center; gap: .5rem; border-radius: var(--radius-pill); border: 1px solid var(--color-border); padding: 0 .9rem; font-size: var(--step--1); color: var(--color-text-muted); }
+  .search:hover { border-color: var(--color-text-muted); color: var(--color-text); }
+  .theme { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius-pill); border: 1px solid var(--color-border); color: var(--color-text); transition: border-color var(--duration-base), transform 600ms var(--ease-expo); }
+  .theme:hover { border-color: var(--color-accent); transform: rotate(20deg); }
+  .theme svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  :global([data-theme="dark"]) .moon, :global([data-theme="light"]) .sun { display: none; }
+  .sub { border-bottom: 1px solid var(--color-border); background: color-mix(in oklch, var(--color-surface) 70%, transparent); }
+  .sub__in { display: flex; align-items: center; gap: 1rem; overflow-x: auto; scrollbar-width: none; }
+  .sub__t { white-space: nowrap; }
+  .sub ul { display: flex; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
+  .sub a { display: block; padding: .6rem 0; font-size: var(--step--1); color: var(--color-text-muted); text-decoration: none; white-space: nowrap; border-bottom: 1px solid transparent; }
+  .sub a:hover, .sub a[aria-current] { color: var(--color-text); border-bottom-color: var(--color-accent); }
+  @media (max-width: 767px) {
+    .main ol { position: fixed; inset: auto 0 0; z-index: 40; justify-content: space-around; padding: .4rem .5rem calc(.4rem + env(safe-area-inset-bottom)); background: color-mix(in oklch, var(--color-bg) 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--color-border); gap: 0; }
+    .main li { flex: 1; }
+    .main a { flex-direction: column; align-items: center; gap: .25rem; font-size: .75rem; padding: .45rem 0; width: 100%; min-height: 44px; justify-content: center; }
+    .main a::after { left: 30%; right: 30%; bottom: .15rem; }
+    .search .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .search { width: 2.75rem; padding: 0; justify-content: center; }
+    :global(body) { padding-bottom: 4.25rem; }
+  }
+</style>
+
+<script>
+  // Tema claro/oscuro (clave "theme": la misma que el portfolio, se comparte entre las dos webs)
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
+    const sync = () => btn.setAttribute("aria-label", document.documentElement.dataset.theme === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
+    sync();
+    btn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch {}
+      sync();
+    });
+  }
+</script>

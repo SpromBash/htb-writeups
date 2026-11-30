@@ -20,7 +20,7 @@ export interface SiteConfig {
   author: string;         // firma de los writeups
   themeToggle: boolean;
   defaultTheme: "light" | "dark";
-  links: { github: string; linkedin: string; repo: string };
+  links: { github: string; linkedin: string; repo: string; portfolio: string };
   nav: { label: string; href: string }[];
   tools: Tool[];
 }

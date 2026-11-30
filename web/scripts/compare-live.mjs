@@ -26,7 +26,10 @@ const toText = (html) =>
     .split(/\s+/).filter((w) => w && w !== "-");
 const ids = (html) => [...html.matchAll(/<h[1-6][^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
 
-const sitemap = await fetch(`${LIVE}sitemap.xml`).then((r) => r.text());
+// MkDocs publicaba sitemap.xml; Astro publica sitemap-0.xml (desde sitemap-index.xml): se prueban los dos
+const getText = async (u) => { const r = await fetch(u); return r.ok ? r.text() : ""; };
+const sitemap = (await getText(`${LIVE}sitemap.xml`)) || (await getText(`${LIVE}sitemap-0.xml`));
+if (!sitemap) { console.log("❌ No se encontró sitemap.xml ni sitemap-0.xml en la web publicada"); process.exit(1); }
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 console.log(`Sitemap publicado: ${urls.length} URLs`);
 

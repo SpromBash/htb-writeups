@@ -49,6 +49,7 @@ const v = m.entry.data;
         <span class="badge">por {site.author}</span>
         {m.dateISO && <span class="badge"><time datetime={m.dateISO}>{m.dateLabel}</time></span>}
         <span class="badge">{m.readingMinutes} min de lectura</span>
+        <span class="badge" title="El writeup está escrito en inglés">Writeup en inglés</span>
       </div>
       <h1 id={pymdSlugify(h1)} lang="en" class="mt-6 max-w-[22ch] text-[length:clamp(2.2rem,5vw,3.6rem)]" data-pagefind-meta="title">{h1}</h1>
     </header>
