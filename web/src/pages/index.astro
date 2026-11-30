@@ -1,0 +1,233 @@
+---
+// Portada: presentación profesional + prueba en cifras + rejilla filtrable (#maquinas)
+// + herramientas + contacto. Todo lo que sale de las máquinas se calcula en la build.
+import Base from "../layouts/Base.astro";
+import Button from "../components/Button.astro";
+import MachineCard from "../components/MachineCard.astro";
+import Bars from "../components/Bars.astro";
+import Timeline from "../components/Timeline.astro";
+import { site } from "../site";
+import { url } from "../lib/helpers";
+import { website, person } from "../lib/schema";
+import { getMachines, breakdown, timeline, techniqueCloud, OS_VALUES, DIFFICULTIES } from "../lib/machines";
+
+const machines = await getMachines();
+const latest = machines[0];
+const byOs = breakdown(machines, "os", OS_VALUES);
+const byDiff = breakdown(machines, "difficulty", DIFFICULTIES);
+const tl = timeline(machines);
+const tech = techniqueCloud(machines);
+const PAGE = 24;
+---
+<Base jsonLd={[website(), { "@context": "https://schema.org", ...person() }]}>
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-border">
+    <div class="grid-dots pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="container-page relative grid gap-12 py-16 md:py-24 lg:grid-cols-[1.35fr_1fr] lg:items-center">
+      <div>
+        <p class="meta"><span class="text-accent-text">{site.name}</span> · {site.role}</p>
+        <h1 class="mt-5 max-w-[16ch] text-[length:clamp(2.6rem,6.2vw,4.6rem)] leading-[1.02]">
+          Rompo máquinas en laboratorio para aprender a <span class="text-accent-text">defender</span> sistemas reales
+        </h1>
+        <p class="mt-6 max-w-[38rem] text-step-1 text-text-muted">
+          Writeups de Hack The Box con el razonamiento completo (qué probé, qué falló y por qué) y
+          herramientas propias para enumerar y auditar. Solo contenido publicable: sin flags, hashes ni contraseñas reales.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Button href="#maquinas" size="lg">Ver writeups</Button>
+          <Button href={site.links.linkedin} size="lg" variant="secondary" external>Contactar en LinkedIn</Button>
+        </div>
+        <button type="button" data-palette-open
+                class="mt-6 flex w-full max-w-[30rem] min-h-12 items-center gap-3 rounded-md border border-border bg-surface px-4 text-left text-text-muted hover:border-text-muted">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="flex-1 truncate">Buscar máquina, técnica o texto…</span>
+          <kbd class="kbd">Ctrl K</kbd>
+        </button>
+      </div>
+
+      {latest && (
+        <a href={url(`/${latest.slug}/`)} class="lift group block rounded-lg border border-border bg-surface p-6 no-underline shadow-md hover:border-accent">
+          <p class="meta flex justify-between"><span>Último writeup</span><time datetime={latest.dateISO}>{latest.dateLabel}</time></p>
+          <p class="mt-4 font-display text-step-4 weight-display tracking-display">{latest.title}</p>
+          <dl class="mt-5 grid grid-cols-[6rem_1fr] gap-y-2 font-mono text-[0.85rem]">
+            <dt class="text-text-muted">os</dt><dd>{latest.os}</dd>
+            <dt class="text-text-muted">difficulty</dt><dd class={`d-${latest.diffClass}`} style="color:var(--d)">{latest.difficulty}</dd>
+            <dt class="text-text-muted">platform</dt><dd>{latest.platform}</dd>
+            <dt class="text-text-muted">chain</dt><dd lang="en">{latest.techniques.join(" → ")}</dd>
+          </dl>
+          <p class="mt-6 font-semibold text-accent-text">Leer writeup <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-1">→</span></p>
+        </a>
+      )}
+    </div>
+  </section>
+
+  <!-- Prueba en cifras -->
+  <section aria-labelledby="stats-title" class="container-page pt-16">
+    <h2 id="stats-title" class="sr-only">Estadísticas</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-lg border border-border p-5">
+        <p class="meta">Writeups</p>
+        <p class="mt-2 font-display text-step-6 leading-none">{machines.length}</p>
+        <p class="mt-2 text-step--1 text-text-muted">{tech.total} técnicas distintas</p>
+      </div>
+      <div class="rounded-lg border border-border p-5">
+        <p class="meta mb-4">Por sistema</p>
+        <Bars rows={byOs} param="os" />
+      </div>
+      <div class="rounded-lg border border-border p-5">
+        <p class="meta mb-4">Por dificultad</p>
+        <Bars rows={byDiff} param="difficulty" colored />
+      </div>
+      <div class="rounded-lg border border-border p-5">
+        <p class="meta mb-2">Línea de tiempo{tl.unit && ` · por ${tl.unit}`}</p>
+        <Timeline tl={tl} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Rejilla filtrable: mismo ancla y parámetros que la web anterior (?os= &difficulty= &q=) -->
+  <section id="maquinas" aria-labelledby="maquinas-title" class="container-page section">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Writeups</p>
+        <h2 id="maquinas-title" class="mt-2">Máquinas</h2>
+      </div>
+      <p class="meta" data-count aria-live="polite">{machines.length} de {machines.length} máquinas</p>
+    </div>
+
+    <div class="mt-8 flex flex-col gap-4 rounded-lg border border-border bg-surface p-4 lg:flex-row lg:items-center" role="group" aria-label="Filtrar máquinas">
+      {[["os", "SO", "Todos", byOs], ["difficulty", "Dificultad", "Todas", byDiff]].map(([key, label, all, rows]) => (
+        <div class="flex flex-wrap items-center gap-2" data-filter={key}>
+          <span class="meta mr-1">{label}</span>
+          <button type="button" class="chip" data-value="" aria-pressed="true">{all}</button>
+          {(rows as typeof byOs).map((r) => <button type="button" class="chip" data-value={r.name} aria-pressed="false">{r.name}</button>)}
+        </div>
+      ))}
+      <label class="lg:ml-auto lg:w-72">
+        <span class="sr-only">Filtrar por nombre o técnica</span>
+        <input type="search" data-filter-q placeholder="Filtrar por nombre o técnica…" autocomplete="off"
+               class="min-h-11 w-full rounded-md border border-border bg-bg px-3 text-step--1 placeholder:text-text-muted" />
+      </label>
+    </div>
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-grid data-page-size={PAGE}>
+      {machines.map((m) => <MachineCard m={m} />)}
+    </div>
+    <div class="mt-8 rounded-lg border border-dashed border-border p-8 text-center text-text-muted" data-empty hidden>
+      Ninguna máquina coincide con estos filtros. <button type="button" class="underline" data-reset>Quitar filtros</button>
+    </div>
+    <div class="mt-8 text-center" data-more hidden>
+      <button type="button" class="min-h-11 rounded-md border border-border px-6 font-semibold hover:border-accent">Mostrar más</button>
+    </div>
+  </section>
+
+  <!-- Herramientas -->
+  <section aria-labelledby="tools-title" class="border-y border-border bg-surface">
+    <div class="container-page section">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="measure">
+          <p class="eyebrow">Herramientas propias</p>
+          <h2 id="tools-title" class="mt-2">Automatizo lo que repito</h2>
+        </div>
+        <a href={url("/tools/")} class="font-semibold text-accent-text">Ver todas →</a>
+      </div>
+      <div class="mt-10 grid gap-4 md:grid-cols-3">
+        {site.tools.map((t) => (
+          <article class="flex flex-col rounded-lg border border-border bg-bg p-6">
+            <p class="meta">{t.status}</p>
+            <h3 class="mt-3 font-mono text-step-1 font-semibold tracking-normal">{t.name}</h3>
+            <p class="mt-2 text-text-muted">{t.summary}</p>
+            <p class="mt-auto pt-5 meta">{t.stack.join(" · ")}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Contacto -->
+  <section aria-labelledby="contact-title" class="container-page section">
+    <div class="grid gap-8 rounded-lg border border-border p-8 md:grid-cols-[1.5fr_1fr] md:items-center md:p-12">
+      <div>
+        <p class="eyebrow">Contacto</p>
+        <h2 id="contact-title" class="mt-2">Busco mi primer puesto en ciberseguridad</h2>
+        <p class="mt-4 max-w-[40rem] text-step-1 text-text-muted">
+          Si te encaja mi forma de trabajar (método, documentación y automatización), escríbeme.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 md:justify-end">
+        <Button href={site.links.linkedin} external>LinkedIn</Button>
+        <Button href={site.links.github} variant="secondary" external>GitHub</Button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .chip {
+    min-height: 2.25rem; padding: 0 .85rem; border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border); font-size: var(--step--1); color: var(--color-text-muted);
+  }
+  .chip:hover { color: var(--color-text); border-color: var(--color-text-muted); }
+  .chip[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); font-weight: 600; }
+</style>
+
+<script>
+  // Filtros en vivo + "Mostrar más" + filtros desde la URL (?os=Linux&difficulty=Easy&q=ssh).
+  const grid = document.querySelector<HTMLElement>("[data-grid]")!;
+  const cards = [...grid.querySelectorAll<HTMLElement>("[data-card]")];
+  const q = document.querySelector<HTMLInputElement>("[data-filter-q]")!;
+  const countEl = document.querySelector("[data-count]")!;
+  const empty = document.querySelector<HTMLElement>("[data-empty]")!;
+  const more = document.querySelector<HTMLElement>("[data-more]")!;
+  const pageSize = Number(grid.dataset.pageSize) || 24;
+  const state: Record<string, string> = { os: "", difficulty: "" };
+  let limit = pageSize;
+
+  function apply(updateUrl = true) {
+    const term = q.value.trim().toLowerCase();
+    const matches = cards.filter((c) =>
+      (!state.os || c.dataset.os === state.os) &&
+      (!state.difficulty || c.dataset.difficulty === state.difficulty) &&
+      (!term || c.dataset.search!.includes(term)));
+    cards.forEach((c) => (c.hidden = true));
+    matches.slice(0, limit).forEach((c) => (c.hidden = false));
+    countEl.textContent = `${matches.length} de ${cards.length} máquinas`;
+    empty.hidden = matches.length > 0;
+    more.hidden = matches.length <= limit;
+    document.querySelectorAll<HTMLElement>("[data-filter]").forEach((g) =>
+      g.querySelectorAll<HTMLButtonElement>(".chip").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.value === state[g.dataset.filter!]))));
+    if (updateUrl) {
+      const p = new URLSearchParams();
+      if (state.os) p.set("os", state.os);
+      if (state.difficulty) p.set("difficulty", state.difficulty);
+      if (term) p.set("q", q.value.trim());
+      history.replaceState(null, "", `${location.pathname}${p.size ? `?${p}` : ""}${location.hash}`);
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-filter]").forEach((g) =>
+    g.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>(".chip");
+      if (!b) return;
+      state[g.dataset.filter!] = b.dataset.value!;
+      limit = pageSize;
+      apply();
+    }));
+  q.addEventListener("input", () => { limit = pageSize; apply(); });
+  document.querySelector("[data-reset]")!.addEventListener("click", () => {
+    state.os = state.difficulty = ""; q.value = ""; apply();
+  });
+  more.querySelector("button")!.addEventListener("click", () => {
+    const before = cards.filter((c) => !c.hidden).length;
+    limit += pageSize; apply(false);
+    cards.filter((c) => !c.hidden)[before]?.focus(); // el foco va a la primera tarjeta nueva
+  });
+
+  const params = new URLSearchParams(location.search);
+  state.os = params.get("os") ?? "";
+  state.difficulty = params.get("difficulty") ?? "";
+  q.value = params.get("q") ?? "";
+  apply(false);
+  if (params.size && location.hash === "#maquinas") document.getElementById("maquinas")?.scrollIntoView();
+</script>

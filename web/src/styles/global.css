@@ -1,0 +1,102 @@
+@import "tailwindcss";
+/* theme.css lo genera scripts/build-tokens.mjs desde styles/<estilo>.md (no editar a mano) */
+@import "./theme.css";
+
+/* Registra en Tailwind los nombres del contrato de tokens (styles/README.md).
+   Los valores reales vienen de theme.css, que no está en una capa y por eso gana.
+   El "initial" borra la paleta y las fuentes por defecto de Tailwind: es lo que hace que
+   todas las webs hechas con IA se parezcan (knowledge/01). Aquí no existen bg-indigo-500 ni font-sans. */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --color-bg: #fff; --color-surface: #fff; --color-surface-2: #fff; --color-border: #000;
+  --color-text: #000; --color-text-muted: #000;
+  --color-accent: #000; --color-accent-text: #000; --color-on-accent: #fff; --color-focus: #000;
+  --color-success: #000; --color-warning: #000; --color-danger: #000; --color-insane: #000;
+  --color-white: #fff; --color-transparent: transparent; --color-current: currentColor;
+
+  --font-display: serif; --font-body: sans-serif; --font-mono: monospace;
+  --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --radius-pill: 999px;
+  --shadow-sm: none; --shadow-md: none; --shadow-lg: none;
+
+  /* Escala tipográfica como utilidades: text-step--1 … text-step-6.
+     (Ojo: `text-[var(--x)]` NO sirve: Tailwind lo interpreta como color.) */
+  --text-step--1: var(--step--1);
+  --text-step-0: var(--step-0);
+  --text-step-1: var(--step-1);
+  --text-step-2: var(--step-2);
+  --text-step-3: var(--step-3);
+  --text-step-4: var(--step-4);
+  --text-step-5: var(--step-5);
+  --text-step-6: var(--step-6);
+}
+
+@utility weight-display { font-weight: var(--weight-display); }
+@utility tracking-display { letter-spacing: var(--tracking-display); }
+
+/* Escala tipográfica modular: cada paso = anterior × ratio del estilo */
+:root {
+  --step--1: calc(var(--text-base) / var(--text-ratio));
+  --step-0: var(--text-base);
+  --step-1: calc(var(--step-0) * var(--text-ratio));
+  --step-2: calc(var(--step-1) * var(--text-ratio));
+  --step-3: calc(var(--step-2) * var(--text-ratio));
+  --step-4: calc(var(--step-3) * var(--text-ratio));
+  --step-5: calc(var(--step-4) * var(--text-ratio));
+  --step-6: calc(var(--step-5) * var(--text-ratio));
+}
+
+@layer base {
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    line-height: var(--leading-body);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(var(--step-3), 6vw, var(--step-6)); }
+  h2 { font-size: clamp(var(--step-2), 4vw, var(--step-4)); }
+  h3 { font-size: var(--step-2); line-height: 1.2; }
+  p { text-wrap: pretty; }
+  a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  ::selection { background: var(--color-accent); color: var(--color-on-accent); }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; border-radius: 2px; }
+  code, kbd, pre { font-family: var(--font-mono); }
+}
+
+@layer components {
+  .container-page { width: min(100% - 2.5rem, var(--container)); margin-inline: auto; }
+  .section { padding-block: var(--section-y); }
+  .measure { max-width: var(--measure); }
+  .eyebrow {
+    font-size: var(--step--1);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .prose-legal h2 { font-size: var(--step-2); margin-top: 2.5rem; margin-bottom: .75rem; }
+  .prose-legal p, .prose-legal li { margin-bottom: .75rem; }
+  .prose-legal ul { list-style: disc; padding-left: 1.25rem; }
+}
+
+/* Microinteracciones: solo si el usuario no pidió reducir movimiento */
+@media (prefers-reduced-motion: no-preference) {
+  .lift { transition: transform var(--duration-base) var(--ease-out), border-color var(--duration-fast) var(--ease-out); }
+  .lift:hover { transform: translateY(-2px); }
+}

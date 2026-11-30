@@ -1,0 +1,27 @@
+---
+// Índice del writeup (h2 y h3). En escritorio va fijo a la derecha y resalta la sección
+// visible; en móvil es un desplegable al principio del texto.
+import type { MarkdownHeading } from "astro";
+interface Props { headings: MarkdownHeading[]; mobile?: boolean }
+const { headings, mobile = false } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+{items.length > 0 && (mobile ? (
+  <details class="rounded-md border border-border bg-surface p-4 lg:hidden">
+    <summary class="min-h-8 cursor-pointer font-semibold">Índice</summary>
+    <ul class="toc mt-3 space-y-1 text-step--1" lang="en">
+      {items.map((h) => (
+        <li><a href={`#${h.slug}`} class:list={["block border-l-2 border-transparent py-1 text-text-muted no-underline hover:text-text", h.depth === 3 ? "pl-6" : "pl-3"]}>{h.text}</a></li>
+      ))}
+    </ul>
+  </details>
+) : (
+  <nav aria-label="Índice del writeup" class="hidden lg:block">
+    <p class="eyebrow mb-3">En esta página</p>
+    <ul class="toc space-y-1 text-step--1" lang="en">
+      {items.map((h) => (
+        <li><a href={`#${h.slug}`} class:list={["block border-l-2 border-transparent py-1 text-text-muted no-underline hover:text-text", h.depth === 3 ? "pl-6" : "pl-3"]}>{h.text}</a></li>
+      ))}
+    </ul>
+  </nav>
+))}

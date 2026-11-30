@@ -1,0 +1,13 @@
+# Finales de línea: LF en el repo para todos los archivos de texto, se edite en Windows o en Linux.
+# Evita diffs falsos y problemas en GitHub Actions (que corre en Linux).
+* text=auto eol=lf
+
+# Binarios: no tocar. Los vídeos van SIN git-lfs: GitHub Pages no sirve archivos LFS.
+# Límite de GitHub: 100 MiB por archivo (un vídeo de 60-75 s comprimido ocupa ~5-10 MB).
+*.mp4   binary
+*.webm  binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.woff2 binary

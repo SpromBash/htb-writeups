@@ -1,0 +1,17 @@
+---
+// Barras horizontales accesibles (lista con el número en texto, la barra es decorativa).
+import { filterUrl } from "../lib/helpers";
+interface Props { rows: { name: string; count: number; pct: number; diffClass: string }[]; param: "os" | "difficulty"; colored?: boolean }
+const { rows, param, colored = false } = Astro.props;
+---
+<ul class="space-y-2">
+  {rows.map((r) => (
+    <li class:list={["grid grid-cols-[6.5rem_1fr_2rem] items-center gap-3 text-step--1", colored && `d-${r.diffClass}`]}>
+      <a href={filterUrl({ [param]: r.name })} class="no-underline hover:text-accent-text">{r.name}</a>
+      <span class="h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+        <span class="block h-full rounded-full" style={`width:${r.pct}%; background:${colored ? "var(--d)" : "var(--color-accent)"}`}></span>
+      </span>
+      <span class="text-right tabular-nums text-text-muted">{r.count}</span>
+    </li>
+  ))}
+</ul>

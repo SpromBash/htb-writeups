@@ -13,18 +13,16 @@ Fuente de verdad única: los archivos en `machines/`. GitHub y la web leen de ah
 ```
 htb-writeups/
 ├── machines/
-│   ├── index.md            # portada (hero; la rejilla y las stats se generan solas)
-│   ├── about.md            # página "Sobre mí"
-│   ├── how-it-works.md     # cómo está hecha la web
-│   ├── tags.md             # índice de etiquetas (SO, dificultad)
 │   └── <maquina>/
 │       ├── README.md       # el writeup (front-matter: title, tags, date, techniques)
+│       ├── video.mp4       # opcional: vídeo corto 4:5 (SIN git-lfs, < 100 MiB)
 │       └── images/         # capturas de esa máquina
-├── hooks/machines.py       # lee el front-matter y genera rejilla, stats y paleta Ctrl+K
-├── overrides/              # plantillas propias de Material + CSS/JS del diseño
-├── mkdocs.yml              # configuración de la web
-├── requirements.txt
-├── .github/workflows/deploy.yml   # despliegue automático
+├── web/                    # la web (Astro). Lee machines/ directamente
+│   ├── src/site.ts         # nombre, rol, enlaces y herramientas
+│   ├── src/lib/machines.ts # front-matter → rejilla, stats, línea de tiempo, etiquetas
+│   ├── src/pages/          # portada, writeup, etiquetas, herramientas, sobre mí…
+│   └── scripts/compare-live.mjs   # compara URLs/anclas/texto con la web publicada
+├── .github/workflows/deploy.yml   # despliegue automático (Node + Astro + Pagefind)
 └── CLAUDE.md
 ```
 
@@ -42,15 +40,18 @@ Cuando el usuario diga "añade el writeup de `<maquina>`" y te dé el contenido
      - <Dificultad: Very Easy | Easy | Medium | Hard | Insane>
      - <Starting Point | Retired>
    date: <AAAA-MM-DD>          # fecha de publicación (línea de tiempo y badges)
-   techniques: <Técnica · Técnica · Técnica>   # se muestra en la tarjeta
+   techniques: <Técnica · Técnica · Técnica>   # se muestra en la tarjeta y en la cadena de ataque
+   # opcionales: video: video.mp4 · poster: poster.jpg · captions: video.es.vtt · featured: true
    ---
    ```
 3. Pega el writeup tal cual debajo. **No reescribas ni inventes contenido.**
-4. **No** edites `machines/index.md`: la rejilla y las estadísticas de la portada
-   se generan solas desde el front-matter (`hooks/machines.py`). Compila con
-   `py -m mkdocs build --strict` para comprobar que no falta ningún tag.
-5. Muéstrame el `git diff`. Con mi OK explícito, haz commit y push.
-6. El push dispara GitHub Actions y la web se actualiza sola en 1-2 min.
+4. **No** edites nada en `web/` para añadir una máquina: la rejilla, las estadísticas,
+   las etiquetas y la búsqueda se generan solas desde el front-matter
+   (`web/src/lib/machines.ts`). Compila con `cd web && npm run build` para comprobar
+   que el front-matter es válido (la build falla si no lo es).
+5. Añade una fila a la tabla de máquinas del `README.md` raíz (la más reciente arriba).
+6. Muéstrame el `git diff`. Con mi OK explícito, haz commit y push.
+7. El push dispara GitHub Actions y la web se actualiza sola en 1-2 min.
 
 ## Reglas de seguridad (innegociables)
 - **Nunca** subas flags, hashes, contraseñas ni IPs reales: usa `<REDACTED>`

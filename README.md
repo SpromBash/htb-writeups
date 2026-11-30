@@ -9,12 +9,12 @@ Writeups of **Hack The Box** machines (Starting Point and retired), documented s
 
 ## Machines
 
-| Machine | Difficulty | OS | Key techniques | Date |
-|---|---|---|---|---|
-| [Responder](machines/responder/) | Very Easy (SP) | Windows | LFI · NTLM capture · WinRM | 2026-11 |
-| [Three](machines/three/) | Very Easy (SP) | Linux | Vhosts · S3 bucket misconfig · PHP webshell | 2026-11 |
-| [Vaccine](machines/vaccine/) | Very Easy (SP) | Linux | Anonymous FTP · ZIP/MD5 cracking · PostgreSQL SQLi · sudo vi (GTFOBins) | 2026-11 |
-| [Oopsie](machines/oopsie/) | Very Easy (SP) | Linux | IDOR · Cookie tampering · PHP reverse shell · SUID PATH hijacking | 2026-11 |
+| Machine | Difficulty | OS | Key techniques | Date | Web |
+|---|---|---|---|---|---|
+| [Oopsie](machines/oopsie/) | Very Easy (SP) | Linux | IDOR · Cookie tampering · PHP reverse shell · SUID PATH hijacking | 2026-11-28 | [read](https://sprombash.github.io/htb-writeups/oopsie/) |
+| [Vaccine](machines/vaccine/) | Very Easy (SP) | Linux | Anonymous FTP · ZIP/MD5 cracking · PostgreSQL SQLi · sudo vi (GTFOBins) | 2026-11-25 | [read](https://sprombash.github.io/htb-writeups/vaccine/) |
+| [Three](machines/three/) | Very Easy (SP) | Linux | Vhosts · S3 bucket misconfig · PHP webshell | 2026-11-23 | [read](https://sprombash.github.io/htb-writeups/three/) |
+| [Responder](machines/responder/) | Very Easy (SP) | Windows | LFI · NTLM capture · WinRM | 2026-11-18 | [read](https://sprombash.github.io/htb-writeups/responder/) |
 
 ## How it works
 
@@ -25,7 +25,7 @@ repository and redeployed automatically on every push.
 flowchart LR
     A["Markdown writeup<br/>machines/&lt;machine&gt;/README.md"] --> B["git push to main"]
     B --> C["GitHub Actions<br/>deploy.yml"]
-    C --> D["MkDocs Material<br/>mkdocs build"]
+    C --> D["Astro + Pagefind<br/>npm run build"]
     D --> E["GitHub Pages"]
 ```
 
@@ -33,10 +33,12 @@ flowchart LR
 
 | Decision | Why |
 |---|---|
-| **MkDocs Material** | Search, light/dark theme, syntax highlighting, copy buttons and table of contents come built in — configured, not coded. |
-| **Writeups at the repo root** (`docs_dir: machines`) | GitHub and the website read the same files. One source of truth, no duplicated content. |
-| **No `nav:` in the config** | MkDocs builds the menu from the folder structure, so adding `machines/<machine>/` is enough for it to appear on the site. |
-| **Tags plugin** | Each writeup declares OS, difficulty and type in its front matter; the tags page groups them automatically. |
+| **Astro** (in `web/`) | Static HTML with almost no JavaScript and full design freedom. It replaced MkDocs Material, which went into maintenance mode in November 2025. |
+| **Writeups at the repo root** (`machines/`) | GitHub and the website read the same files. One source of truth, no duplicated content. |
+| **Content collection** | Astro reads each writeup's front matter (`title`, `tags`, `date`, `techniques`, optional `video`) and validates it at build time. |
+| **Same URLs as before** | Every machine stays at `/<machine>/`, and heading anchors are generated with the same algorithm MkDocs used, so existing links keep working. |
+| **Pagefind** | Full-text search index built at build time and served as static files: no server, no third parties. |
+| **Self-hosted fonts** | Fonts are served from the site itself (Fontsource), so visitors' IPs are not sent to Google. |
 | **GitHub Actions deployment** | Publishing needs no manual step: the push *is* the release. |
 
 ### Problems solved while building it
@@ -44,29 +46,32 @@ flowchart LR
 - **Python and Git not recognized on Windows** — after installing with `winget`, the open
   terminal didn't see the new PATH, and a Microsoft Store alias hijacked `python`.
   Fixed by reopening the terminal and using the `py -m` launcher.
-- **Icons rendered as raw text** (`:fontawesome-brands-github:`) — the `pymdownx.emoji`
-  extension with Material's icon index was missing.
+- **Icons rendered as raw text** (MkDocs era) — the `pymdownx.emoji` extension with
+  Material's icon index was missing.
 - **Workflows failing in 5 seconds** — the job annotation showed the account was locked
   by billing: $0 Actions budgets were blocking usage and couldn't be removed without a
   payment method. After adding one and deleting the budget, deployment worked.
   *Lesson: read the job annotations before touching the config.*
+- **Migrating from MkDocs to Astro without breaking links** — Astro slugs headings
+  differently (`concepts--tools` vs `concepts-tools`). A small rehype plugin reproduces
+  Python-Markdown's algorithm, and `web/scripts/compare-live.mjs` checks URLs, anchors and
+  the text of every writeup against the published site.
 
 ### Repository structure
 
 ```
 htb-writeups/
-├── machines/                  # website source (docs_dir)
-│   ├── index.md               # home page (grid and stats are generated)
-│   ├── about.md               # about page
-│   ├── tags.md                # tag index
-│   ├── how-it-works.md        # this explanation, on the website
+├── machines/                  # the writeups (single source of truth)
 │   └── <machine>/
 │       ├── README.md          # writeup (front matter: title, tags, date, techniques)
+│       ├── video.mp4          # optional short video (no git-lfs; < 100 MiB)
 │       └── images/
-├── hooks/machines.py          # build hook: front matter → machine grid, stats, Ctrl+K index
-├── overrides/                 # Material template overrides + design CSS/JS
-├── mkdocs.yml                 # site configuration
-├── requirements.txt           # mkdocs-material
+├── web/                       # the website (Astro)
+│   ├── src/site.ts            # name, role, links and tools — edit here
+│   ├── src/content.config.ts  # reads machines/*/README.md
+│   ├── src/lib/machines.ts    # front matter → grid, stats, timeline, tags
+│   ├── src/pages/             # home, writeup page, tags, tools, about…
+│   └── scripts/compare-live.mjs
 ├── .github/workflows/deploy.yml
 └── CLAUDE.md                  # rules for the publishing agent
 ```
@@ -74,10 +79,11 @@ htb-writeups/
 ### Adding a new machine
 
 1. Create `machines/<machine>/README.md` with its front matter (`title`, `tags`,
-   `date`, `techniques`).
-2. Check it locally with `py -m mkdocs build --strict` (it warns if a tag is missing).
+   `date`, `techniques`; optional `video`, `poster`).
+2. Check it locally: `cd web && npm ci && npm run build` (it fails if the front matter is invalid).
+   `npm run dev` shows it at http://localhost:4321/htb-writeups/.
 3. `git add`, `git commit`, `git push` — GitHub Actions does the rest: the machine shows
-   up on the home grid, the stats and the Ctrl+K palette by itself.
+   up on the home grid, the stats, the tags page and the search by itself.
 
 ---
 _Educational documentation. All work done in authorized lab environments._
