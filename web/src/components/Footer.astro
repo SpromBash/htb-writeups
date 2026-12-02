@@ -24,8 +24,8 @@ const { footer, social, nav } = shared;
       </ul>
     </nav>
     <ul>
-      {social.map((s) => <li><a href={s.href} rel="me noopener" target="_blank">{s.label} <span aria-hidden="true">↗</span></a></li>)}
-      <li><a href={site.links.repo} rel="noopener" target="_blank">Código de esta web <span aria-hidden="true">↗</span></a></li>
+      {social.map((s) => <li><a href={s.href} rel="me noopener noreferrer" target="_blank">{s.label} <span aria-hidden="true">↗</span></a></li>)}
+      <li><a href={site.links.repo} rel="noopener noreferrer" target="_blank">Código de esta web <span aria-hidden="true">↗</span></a></li>
       <li><a href={url("/rss.xml")}>RSS</a></li>
     </ul>
     <a class="stamp" href={url("/how-it-works/")} aria-label="Sin flags, sin hashes, sin contraseñas: cómo está hecha esta web">
