@@ -47,9 +47,9 @@ import { url } from "../lib/helpers";
     }
     let group = "";
     list.innerHTML = items.map((it, i) => {
-      const head = it.group !== group ? `<li role="presentation" class="eyebrow px-3 pt-3 pb-1">${(group = it.group)}</li>` : "";
+      const head = it.group !== group ? `<li role="presentation" class="eyebrow px-3 pt-3 pb-1">${esc((group = it.group))}</li>` : "";
       return `${head}<li role="option" id="pal-${i}" aria-selected="${i === active}" data-i="${i}"
-        class="palette-item"><a href="${it.url}" tabindex="-1">
+        class="palette-item"><a href="${esc(it.url)}" tabindex="-1">
         <span class="font-semibold">${esc(it.label)}</span>
         ${it.meta ? `<span class="text-text-muted text-step--1">${it.meta}</span>` : ""}</a></li>`;
     }).join("");
