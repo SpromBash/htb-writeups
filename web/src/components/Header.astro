@@ -77,6 +77,9 @@ const { brand, nav } = shared;
     .search .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .search { width: 2.75rem; padding: 0; justify-content: center; }
     :global(body) { padding-bottom: 4.25rem; }
+    /* Franja propia: sin el prefijo y con un fundido a la derecha que indica que se desliza */
+    .sub__t { display: none; }
+    .sub__in { mask-image: linear-gradient(to right, #000 85%, transparent); }
   }
 </style>
 

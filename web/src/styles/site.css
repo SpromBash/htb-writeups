@@ -60,8 +60,8 @@
 .prose li + li { margin-top: .35em; }
 .prose li::marker { color: var(--color-text-muted); }
 .prose blockquote {
-  border-left: 3px solid var(--color-accent); background: var(--color-surface);
-  padding: .8em 1.1em; border-radius: 0 var(--radius-md) var(--radius-md) 0; color: var(--color-text-muted);
+  border: 1px solid var(--color-border); background: var(--color-surface);
+  padding: .8em 1.1em; border-radius: var(--radius-md); color: var(--color-text-muted);
 }
 .prose hr { border: 0; border-top: 1px solid var(--color-border); margin: 2.5em 0; }
 .prose :not(pre) > code {

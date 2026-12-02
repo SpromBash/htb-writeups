@@ -10,6 +10,7 @@ import { site } from "../site";
 import { url, filterUrl } from "../lib/helpers";
 import { website, person } from "../lib/schema";
 import { getMachines, breakdown, timeline, techniqueCloud, OS_VALUES, DIFFICULTIES } from "../lib/machines";
+import { groupByArea } from "../lib/techniques";
 
 const machines = await getMachines();
 const latest = machines[0];
@@ -20,6 +21,10 @@ const tech = techniqueCloud(machines);
 const PAGE = 24;
 // Las estadísticas solo lucen con datos: se muestran a partir de 10 máquinas o con varias dificultades.
 const showStats = machines.length >= 10 || byDiff.filter((d) => d.count > 0).length > 1;
+// Un grupo de filtro solo tiene sentido con 2 valores o más (con uno, filtrar no cambia nada).
+const filterGroups = ([["os", "Sistema", "Todos", byOs], ["difficulty", "Dificultad", "Todas", byDiff]] as const)
+  .filter(([, , , rows]) => rows.length > 1);
+const [roleFirst, ...roleRest] = site.role.split(" ");
 ---
 <Base jsonLd={[website(), { "@context": "https://schema.org", ...person() }]}>
   <!-- Hero: corto y con el mismo lenguaje visual que el portfolio. Sin buscador duplicado (está en la cabecera, Ctrl+K). -->
@@ -27,28 +32,30 @@ const showStats = machines.length >= 10 || byDiff.filter((d) => d.count > 0).len
     <div class="grid-dots pointer-events-none absolute inset-0" aria-hidden="true"></div>
     <div class="container-page relative grid grid-cols-1 gap-10 py-14 md:py-20 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end">
       <div>
-        <p class="meta"><span class="text-accent-text">03 · Writeups</span> · Hack The Box</p>
-        <h1 class="hero__t mt-5">Máquina<br />a <span class="text-accent-text">máquina</span></h1>
-        <p class="mt-6 max-w-[36rem] text-step-1 text-text-muted">
-          Cada writeup cuenta el razonamiento completo: qué probé, qué falló y por qué.
+        <h1 class="hero__t">{roleFirst}<br /><span class="text-accent-text">{roleRest.join(" ")}</span></h1>
+        <p class="mt-6 max-w-[36rem] text-step-1">
+          Soy <strong>{site.shortName}</strong> ({site.alias}). {site.tagline}.
+        </p>
+        <p class="mt-3 max-w-[36rem] text-text-muted">
+          Cada writeup de Hack The Box cuenta el razonamiento completo: qué probé, qué falló y por qué.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
           <Button href="#maquinas" size="lg">Ver máquinas</Button>
-          <Button href={site.links.portfolio} size="lg" variant="secondary">Conóceme</Button>
+          <Button href="/about/" size="lg" variant="secondary">Sobre mí</Button>
         </div>
       </div>
 
       {latest && (
         <a href={url(`/${latest.slug}/`)} class="lift group block rounded-lg border border-border bg-surface p-6 no-underline shadow-md hover:border-accent">
-          <p class="meta flex justify-between"><span>Último writeup</span><time datetime={latest.dateISO}>{latest.dateLabel}</time></p>
+          <p class="meta flex justify-between"><span>Cadena de ataque · último writeup</span><time datetime={latest.dateISO}>{latest.dateLabel}</time></p>
           <p class="mt-4 font-display text-step-4 weight-display tracking-display">{latest.title}</p>
           <dl class="mt-5 grid grid-cols-[6rem_1fr] gap-y-2 font-mono text-[0.85rem]">
-            <dt class="text-text-muted">os</dt><dd>{latest.os}</dd>
-            <dt class="text-text-muted">difficulty</dt><dd class={`d-${latest.diffClass}`} style="color:var(--d)">{latest.difficulty}</dd>
-            <dt class="text-text-muted">platform</dt><dd>{latest.platform}</dd>
-            <dt class="text-text-muted">chain</dt><dd lang="en">{latest.techniques.join(" → ")}</dd>
+            <dt class="text-text-muted">sistema</dt><dd>{latest.os}</dd>
+            <dt class="text-text-muted">dificultad</dt><dd class={`d-${latest.diffClass}`} style="color:var(--d)">{latest.difficulty}</dd>
+            <dt class="text-text-muted">plataforma</dt><dd>{latest.platform}</dd>
+            <dt class="text-text-muted">cadena</dt><dd>{latest.techniques.join(" → ")}</dd>
           </dl>
-          <p class="mt-6 font-semibold text-accent-text">Leer writeup <span class="meta ml-1">EN</span> <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-1">→</span></p>
+          <p class="mt-6 font-semibold text-accent-text">Leer writeup <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-1">→</span></p>
         </a>
       )}
     </div>
@@ -84,30 +91,32 @@ const showStats = machines.length >= 10 || byDiff.filter((d) => d.count > 0).len
       <h2 id="tech-title" class="meta">Técnicas aprendidas · {tech.total}</h2>
       <a href={url("/tags/")} class="meta text-accent-text">Ver por etiquetas →</a>
     </div>
-    <ul class="mt-4 flex flex-wrap gap-2" lang="en">
-      {tech.items.map((t) => (
-        <li><a href={filterUrl({ q: t.name })} class="tech">{t.name}</a></li>
+    <dl class="mt-5 grid gap-x-6 gap-y-3 md:grid-cols-[11rem_1fr]">
+      {groupByArea(tech.items).map((g) => (
+        <Fragment>
+          <dt class="text-step--1 font-semibold md:pt-2">{g.area} <span class="font-normal text-text-muted">· {g.items.length}</span></dt>
+          <dd><ul class="flex flex-wrap gap-2">
+            {g.items.map((t) => <li><a href={filterUrl({ q: t.name })} class="tech">{t.name}</a></li>)}
+          </ul></dd>
+        </Fragment>
       ))}
-    </ul>
+    </dl>
   </section>
   )}
 
   <!-- Rejilla filtrable: mismo ancla y parámetros que la web anterior (?os= &difficulty= &q=) -->
   <section id="maquinas" aria-labelledby="maquinas-title" class="container-page section">
     <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p class="eyebrow">Writeups</p>
-        <h2 id="maquinas-title" class="sec-t mt-2">Máquinas</h2>
-      </div>
-      <p class="meta" data-count aria-live="polite">{machines.length} de {machines.length} máquinas</p>
+      <h2 id="maquinas-title" class="sec-t">Máquinas</h2>
+      <p class="meta"><span data-count aria-live="polite">{machines.length} máquinas</span> · writeups en inglés</p>
     </div>
 
     <div class="mt-8 flex flex-col gap-4 rounded-lg border border-border bg-surface p-4 lg:flex-row lg:items-center" role="group" aria-label="Filtrar máquinas">
-      {[["os", "SO", "Todos", byOs], ["difficulty", "Dificultad", "Todas", byDiff]].map(([key, label, all, rows]) => (
+      {filterGroups.map(([key, label, all, rows]) => (
         <div class="flex flex-wrap items-center gap-2" data-filter={key}>
           <span class="meta mr-1">{label}</span>
           <button type="button" class="chip" data-value="" aria-pressed="true">{all}</button>
-          {(rows as typeof byOs).map((r) => <button type="button" class="chip" data-value={r.name} aria-pressed="false">{r.name}</button>)}
+          {rows.map((r) => <button type="button" class="chip" data-value={r.name} aria-pressed="false">{r.name}</button>)}
         </div>
       ))}
       <label class="lg:ml-auto lg:w-72">
@@ -118,7 +127,7 @@ const showStats = machines.length >= 10 || byDiff.filter((d) => d.count > 0).len
     </div>
 
     <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-grid data-page-size={PAGE}>
-      {machines.map((m) => <MachineCard m={m} />)}
+      {machines.map((m, i) => <MachineCard m={m} latest={i === 0} />)}
     </div>
     <div class="mt-8 rounded-lg border border-dashed border-border p-8 text-center text-text-muted" data-empty hidden>
       Ninguna máquina coincide con estos filtros. <button type="button" class="underline" data-reset>Quitar filtros</button>
@@ -132,38 +141,40 @@ const showStats = machines.length >= 10 || byDiff.filter((d) => d.count > 0).len
   <section aria-labelledby="tools-title" class="border-y border-border bg-surface">
     <div class="container-page section">
       <div class="flex flex-wrap items-end justify-between gap-4">
-        <div class="measure">
-          <p class="eyebrow">Herramientas propias</p>
-          <h2 id="tools-title" class="sec-t mt-2">Automatizo lo que repito</h2>
-        </div>
-        <a href={url("/tools/")} class="font-semibold text-accent-text">Ver todas →</a>
+        <h2 id="tools-title" class="sec-t">Automatizo lo que repito</h2>
+        <a href={url("/tools/")} class="font-semibold text-accent-text">Detalle de las herramientas →</a>
       </div>
-      <div class="mt-10 grid gap-4 md:grid-cols-3">
+      <ul class="mt-10 border-t border-border">
         {site.tools.map((t) => (
-          <article class="flex flex-col rounded-lg border border-border bg-bg p-6">
-            <p class="meta">{t.status}</p>
-            <h3 class="mt-3 font-mono text-step-1 font-semibold tracking-normal">{t.name}</h3>
-            <p class="mt-2 text-text-muted">{t.summary}</p>
-            <p class="mt-auto pt-5 meta">{t.stack.join(" · ")}</p>
-          </article>
+          <li class="grid gap-x-8 gap-y-2 border-b border-border py-6 md:grid-cols-[14rem_1fr_15rem] md:items-baseline">
+            <h3 class="font-mono text-step-1 font-semibold tracking-normal">{t.name}</h3>
+            <div>
+              <p>{t.summary}</p>
+              <p class="mt-1 text-step--1 text-text-muted">{t.details[0]}</p>
+            </div>
+            <p class="meta md:text-right">
+              {t.repo
+                ? <a href={t.repo} target="_blank" rel="noopener noreferrer" class="text-accent-text">Código<span class="sr-only"> de {t.name} en GitHub</span> ↗</a>
+                : <span>{t.status}</span>}
+              <span class="mt-1 block">{t.stack.join(" · ")}</span>
+            </p>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   </section>
 
   <!-- Contacto -->
-  <section aria-labelledby="contact-title" class="container-page section">
-    <div class="grid gap-8 rounded-lg border border-border p-8 md:grid-cols-[1.5fr_1fr] md:items-center md:p-12">
+  <section aria-labelledby="contact-title" class="container-page pt-[var(--section-y)] pb-16">
+    <div class="grid gap-8 md:grid-cols-[1.5fr_1fr] md:items-end">
       <div>
-        <p class="eyebrow">Contacto</p>
-        <h2 id="contact-title" class="hablamos mt-2">¿Hablamos?</h2>
+        <h2 id="contact-title" class="hablamos">Busco mi primer puesto</h2>
         <p class="mt-4 max-w-[40rem] text-step-1 text-text-muted">
-          ¿Te interesa lo que hago, quieres comentar un writeup o tienes un proyecto en mente? Escríbeme por LinkedIn o echa un vistazo a mi código en GitHub.
+          De pentesting o red team, nivel junior. Si tienes una vacante o quieres comentar un writeup, escríbeme por LinkedIn.
         </p>
       </div>
-      <div class="flex flex-wrap gap-3 md:justify-end">
-        <Button href={site.links.linkedin} external>LinkedIn</Button>
-        <Button href={site.links.github} variant="secondary" external>GitHub</Button>
+      <div class="flex md:justify-end">
+        <Button href={site.links.linkedin} size="lg" external>Escribirme por LinkedIn</Button>
       </div>
     </div>
   </section>
@@ -203,7 +214,10 @@ const showStats = machines.length >= 10 || byDiff.filter((d) => d.count > 0).len
       (!term || c.dataset.search!.includes(term)));
     cards.forEach((c) => (c.hidden = true));
     matches.slice(0, limit).forEach((c) => (c.hidden = false));
-    countEl.textContent = `${matches.length} de ${cards.length} máquinas`;
+    const filtered = Boolean(state.os || state.difficulty || term);
+    // Sin filtros, la última máquina ya está en el hero: no se repite en la rejilla.
+    if (!filtered && cards.length > 1) cards.filter((c) => "latest" in c.dataset).forEach((c) => (c.hidden = true));
+    countEl.textContent = filtered ? `${matches.length} de ${cards.length} máquinas` : `${cards.length} máquinas`;
     empty.hidden = matches.length > 0;
     more.hidden = matches.length <= limit;
     document.querySelectorAll<HTMLElement>("[data-filter]").forEach((g) =>
