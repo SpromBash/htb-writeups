@@ -14,6 +14,7 @@ export interface SiteConfig {
   base: string;           // "/htb-writeups/" (GitHub Pages de proyecto)
   name: string;           // nombre visible
   alias?: string;
+  shortName: string;      // nombre corto para la portada
   role: string;           // rol que buscas
   tagline: string;
   description: string;    // meta description

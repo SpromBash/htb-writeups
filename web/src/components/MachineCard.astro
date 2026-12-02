@@ -2,15 +2,15 @@
 // Tarjeta de máquina. Los data-* los usa el filtro de la portada (sin JS se ven todas).
 import type { Machine } from "../lib/machines";
 import { url } from "../lib/helpers";
-interface Props { m: Machine; headingLevel?: "h3" | "h4" }
-const { m, headingLevel: H = "h3" } = Astro.props;
+interface Props { m: Machine; headingLevel?: "h3" | "h4"; latest?: boolean }
+const { m, headingLevel: H = "h3", latest = false } = Astro.props;
 ---
 <a href={url(`/${m.slug}/`)}
    class:list={["lift group flex flex-col rounded-lg border border-border bg-surface p-5 no-underline hover:border-accent", `d-${m.diffClass}`]}
-   data-card data-os={m.os} data-difficulty={m.difficulty}
+   data-card data-latest={latest ? "" : undefined} data-os={m.os} data-difficulty={m.difficulty}
    data-search={`${m.title} ${m.techniques.join(" ")} ${m.platform}`.toLowerCase()}>
   <div class="flex items-center justify-between gap-3">
-    <span class="meta">{m.os} · <abbr title="Writeup en inglés" class="no-underline">EN</abbr></span>
+    <span class="meta">{m.os}</span>
     <span class="badge badge-diff">{m.difficulty}</span>
   </div>
   <H class="mt-4 flex items-center justify-between font-display text-step-2">
