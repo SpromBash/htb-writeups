@@ -3,7 +3,7 @@
 Writeups of **Hack The Box** machines (Starting Point and retired), documented step by step.
 
 🌐 **Website:** https://sprombash.github.io/htb-writeups/
-🧭 **Portfolio:** https://sprombash.github.io ([repo](https://github.com/SPROMbash/SPROMbash.github.io)), same design system, menu and footer
+🧭 **Portfolio:** https://sprombash.github.io ([repo](https://github.com/SpromBash/SpromBash.github.io)), same design system, menu and footer
 💼 **LinkedIn:** www.linkedin.com/in/tecen-diaz
 
 > Publishable content only. No real flags, hashes or passwords — always `<REDACTED>` or the location.

@@ -37,7 +37,7 @@ I started the box with my own tool, `htb-scaffolder`, which sets up the machine
 workspace and runs the initial `nmap` scan.
 
 ```bash
-git clone https://github.com/SPROMbash/htb-scaffolder.git
+git clone https://github.com/SpromBash/htb-scaffolder.git
 pipx install ./htb-scaffolder
 htb-scaffolder --name Vaccine --ip 10.129.X.X
 ```
