@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const FILES = ["tokens.css", "nav.json"];
-const RAW = "https://raw.githubusercontent.com/SPROMbash/SPROMbash.github.io/main/design-tokens/";
+const RAW = "https://raw.githubusercontent.com/SpromBash/SpromBash.github.io/main/design-tokens/";
 const here = new URL("../design-tokens/", import.meta.url);
 const args = process.argv.slice(2);
 const li = args.indexOf("--local");

@@ -8,19 +8,19 @@ export const site: SiteConfig = {
   url: "https://sprombash.github.io",
   base: "/htb-writeups/",
   name: "Tecén Díaz Quintana",
-  alias: "SPROMbash",
+  alias: "SpromBash",
   shortName: "Tecén Díaz",
   role: "Pentester junior",
   tagline: "Rompo máquinas en laboratorio para aprender a defender sistemas reales",
   description:
-    "Writeups de Hack The Box de Tecén Díaz Quintana (SPROMbash), documentados paso a paso con el razonamiento completo, y herramientas propias de enumeración y auditoría.",
+    "Writeups de Hack The Box de Tecén Díaz Quintana (SpromBash), documentados paso a paso con el razonamiento completo, y herramientas propias de enumeración y auditoría.",
   author: "Tecén Díaz Quintana",
   themeToggle: true,
   defaultTheme: "dark",
   links: {
-    github: "https://github.com/SPROMbash",
+    github: "https://github.com/SpromBash",
     linkedin: "https://www.linkedin.com/in/tecen-diaz",
-    repo: "https://github.com/SPROMbash/htb-writeups",
+    repo: "https://github.com/SpromBash/htb-writeups",
     portfolio: "https://sprombash.github.io/",
   },
   nav: [
@@ -39,7 +39,7 @@ export const site: SiteConfig = {
         "Genera el esqueleto del writeup con puertos, versiones y comandos ya rellenos",
       ],
       stack: ["Python", "nmap", "CLI"],
-      repo: "https://github.com/SPROMbash/htb-scaffolder",
+      repo: "https://github.com/SpromBash/htb-scaffolder",
       status: "Estable",
     },
     {
@@ -52,7 +52,7 @@ export const site: SiteConfig = {
         "Cada hallazgo con su severidad y cómo corregirlo",
       ],
       stack: ["Python", "TLS", "HTTP", "Linux"],
-      repo: "https://github.com/SPROMbash/config-audit",
+      repo: "https://github.com/SpromBash/config-audit",
       status: "Estable",
     },
     {
