@@ -12,7 +12,7 @@ Writeups of **Hack The Box** machines (Starting Point and retired), documented s
 
 | Machine | Difficulty | OS | Key techniques | Date | Web |
 |---|---|---|---|---|---|
-| [Unified](machines/unified/) | Very Easy (SP) | Linux | Log4Shell (CVE-2021-44228) · Rogue JNDI/LDAP · MongoDB without auth · Admin hash replacement · Credentials in app panel | 2026-12-13 | [read](https://sprombash.github.io/htb-writeups/unified/) |
+| [Unified](machines/unified/) | Very Easy (SP) | Linux | Log4Shell (CVE-2021-44228) · Rogue JNDI/LDAP · MongoDB without auth · Admin hash replacement · Credentials in app panel | 2026-12-14 | [read](https://sprombash.github.io/htb-writeups/unified/) |
 | [Archetype](machines/archetype/) | Very Easy (SP) | Windows | SMB guest · Credentials in .dtsConfig · MSSQL xp_cmdshell · PowerShell history · psexec | 2026-12-13 | [read](https://sprombash.github.io/htb-writeups/archetype/) |
 | [Oopsie](machines/oopsie/) | Very Easy (SP) | Linux | IDOR · Cookie tampering · PHP reverse shell · SUID PATH hijacking | 2026-11-28 | [read](https://sprombash.github.io/htb-writeups/oopsie/) |
 | [Vaccine](machines/vaccine/) | Very Easy (SP) | Linux | Anonymous FTP · ZIP/MD5 cracking · PostgreSQL SQLi · sudo vi (GTFOBins) | 2026-11-25 | [read](https://sprombash.github.io/htb-writeups/vaccine/) |

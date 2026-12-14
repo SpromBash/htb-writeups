@@ -4,7 +4,7 @@ tags:
   - Linux
   - Very Easy
   - Starting Point
-date: 2026-12-13
+date: 2026-12-14
 techniques: Log4Shell (CVE-2021-44228) · Rogue JNDI/LDAP · MongoDB without auth · Admin hash replacement · Credentials in app panel
 ---
 
