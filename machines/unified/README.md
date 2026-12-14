@@ -163,7 +163,6 @@ ssh root@<TARGET_IP>
 |------|--------|
 | CVE of the vulnerability | `CVE-2021-44228` |
 | MongoDB function to update users | `db.admin.update()` |
-| [TODO: add the other tasks and answers] | |
 
 ## Lessons learned
 - My first machine of this kind. I felt like a beginner, but step by step it was easier than I expected.
