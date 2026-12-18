@@ -215,8 +215,6 @@ const [roleFirst, ...roleRest] = site.role.split(" ");
     cards.forEach((c) => (c.hidden = true));
     matches.slice(0, limit).forEach((c) => (c.hidden = false));
     const filtered = Boolean(state.os || state.difficulty || term);
-    // Sin filtros, la última máquina ya está en el hero: no se repite en la rejilla.
-    if (!filtered && cards.length > 1) cards.filter((c) => "latest" in c.dataset).forEach((c) => (c.hidden = true));
     countEl.textContent = filtered ? `${matches.length} de ${cards.length} máquinas` : `${cards.length} máquinas`;
     empty.hidden = matches.length > 0;
     more.hidden = matches.length <= limit;
