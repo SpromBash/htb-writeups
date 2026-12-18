@@ -6,6 +6,8 @@ tags:
   - Retired
 date: 2026-12-18
 techniques: IDOR · Clear-text FTP in pcap · Password reuse (FTP → SSH) · cap_setuid on Python (GTFOBins)
+video: video.mp4
+poster: poster.jpg
 ---
 
 # Cap — Hack The Box (Retired, Easy)
