@@ -6,6 +6,8 @@ tags:
   - Starting Point
 date: 2026-12-13
 techniques: SMB guest · Credentials in .dtsConfig · MSSQL xp_cmdshell · PowerShell history · psexec
+video: video.mp4
+poster: poster.jpg
 ---
 
 # Archetype — Hack The Box (Starting Point Tier 2)

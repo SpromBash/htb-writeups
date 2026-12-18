@@ -6,6 +6,8 @@ tags:
   - Starting Point
 date: 2026-12-14
 techniques: Log4Shell (CVE-2021-44228) · Rogue JNDI/LDAP · MongoDB without auth · Admin hash replacement · Credentials in app panel
+video: video.mp4
+poster: poster.jpg
 ---
 
 # Unified — Hack The Box (Starting Point Tier 2)

@@ -6,6 +6,8 @@ tags:
   - Starting Point
 date: 2026-11-28
 techniques: IDOR · Cookie tampering · PHP reverse shell · SUID PATH hijacking
+video: video.mp4
+poster: poster.jpg
 ---
 
 # Oopsie — Hack The Box (Starting Point, Tier 2)
