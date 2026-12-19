@@ -50,6 +50,11 @@ Cuando el usuario diga "añade el writeup de `<maquina>`" y te dé el contenido
    (`web/src/lib/machines.ts`). Compila con `cd web && npm run build` para comprobar
    que el front-matter es válido (la build falla si no lo es).
 5. Añade una fila a la tabla de máquinas del `README.md` raíz (la más reciente arriba).
+5b. Escribe la demo del portfolio: en `../SPROMbash.github.io/src/data/demos.ts` añade
+   `<slug>: [...]` con 4-5 pasos (en español, como `cap`/`unified`): comandos (`p`), salida
+   (`m`), comentarios didácticos `# …` (`m`), aciertos `✓` (`o`) y fallos reales `✗` (`f`).
+   Sin IPs (`$TARGET`/`$TUN0`), flags ni credenciales (`███`). Si no se hace, el portfolio
+   genera una automática desde este README (en inglés y menos didáctica).
 6. Muéstrame el `git diff`. Con mi OK explícito, haz commit y push.
 7. El push dispara GitHub Actions y la web se actualiza sola en 1-2 min.
 
