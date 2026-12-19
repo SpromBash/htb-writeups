@@ -4,8 +4,9 @@ Instrucciones permanentes para Claude Code al trabajar en este repositorio.
 
 ## Qué es este repo
 `htb-writeups`: colección pública de writeups de máquinas de Hack The Box
-(solo Starting Point y máquinas retiradas) + una web construida con MkDocs
-Material que se despliega sola en GitHub Pages.
+(solo Starting Point y máquinas retiradas) + una web construida con Astro
+(búsqueda con Pagefind, en `web/`) que se despliega sola en GitHub Pages
+mediante GitHub Actions (`.github/workflows/deploy.yml`).
 
 Fuente de verdad única: los archivos en `machines/`. GitHub y la web leen de ahí.
 
