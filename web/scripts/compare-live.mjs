@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const LIVE = (process.argv[2] ?? "https://sprombash.github.io/htb-writeups/").replace(/\/?$/, "/");
+const LIVE = (process.argv[2] ?? "https://tecendiaz.com/htb-writeups/").replace(/\/?$/, "/");
 const DIST = new URL("../dist/", import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1");
 let errors = 0;
 const fail = (msg) => { errors++; console.log(`  ❌ ${msg}`); };

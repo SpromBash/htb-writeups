@@ -1,4 +1,4 @@
-// Datos públicos de las máquinas para el portfolio (sprombash.github.io), formato v1.
+// Datos públicos de las máquinas para el portfolio (tecendiaz.com), formato v1.
 // El portfolio lo descarga en su build: así la lista de writeups solo se mantiene aquí.
 // Solo metadatos del front-matter: nada de flags, hashes, contraseñas ni IPs.
 import { absolute } from "../lib/helpers";

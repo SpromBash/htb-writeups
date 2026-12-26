@@ -2,8 +2,8 @@
 
 Writeups of **Hack The Box** machines (Starting Point and retired), documented step by step.
 
-🌐 **Website:** https://sprombash.github.io/htb-writeups/
-🧭 **Portfolio:** https://sprombash.github.io ([repo](https://github.com/SpromBash/SpromBash.github.io)), same design system, menu and footer
+🌐 **Website:** https://tecendiaz.com/htb-writeups/
+🧭 **Portfolio:** https://tecendiaz.com ([repo](https://github.com/SpromBash/SpromBash.github.io)), same design system, menu and footer
 💼 **LinkedIn:** www.linkedin.com/in/tecen-diaz
 
 > Publishable content only. No real flags, hashes or passwords — always `<REDACTED>` or the location.
@@ -12,13 +12,13 @@ Writeups of **Hack The Box** machines (Starting Point and retired), documented s
 
 | Machine | Difficulty | OS | Key techniques | Date | Web |
 |---|---|---|---|---|---|
-| [Cap](machines/cap/) | Easy (Retired) | Linux | IDOR · Clear-text FTP in pcap · Password reuse (FTP → SSH) · cap_setuid on Python (GTFOBins) | 2026-12-18 | [read](https://sprombash.github.io/htb-writeups/cap/) |
-| [Unified](machines/unified/) | Very Easy (SP) | Linux | Log4Shell (CVE-2021-44228) · Rogue JNDI/LDAP · MongoDB without auth · Admin hash replacement · Credentials in app panel | 2026-12-14 | [read](https://sprombash.github.io/htb-writeups/unified/) |
-| [Archetype](machines/archetype/) | Very Easy (SP) | Windows | SMB guest · Credentials in .dtsConfig · MSSQL xp_cmdshell · PowerShell history · psexec | 2026-12-13 | [read](https://sprombash.github.io/htb-writeups/archetype/) |
-| [Oopsie](machines/oopsie/) | Very Easy (SP) | Linux | IDOR · Cookie tampering · PHP reverse shell · SUID PATH hijacking | 2026-11-28 | [read](https://sprombash.github.io/htb-writeups/oopsie/) |
-| [Vaccine](machines/vaccine/) | Very Easy (SP) | Linux | Anonymous FTP · ZIP/MD5 cracking · PostgreSQL SQLi · sudo vi (GTFOBins) | 2026-11-25 | [read](https://sprombash.github.io/htb-writeups/vaccine/) |
-| [Three](machines/three/) | Very Easy (SP) | Linux | Vhosts · S3 bucket misconfig · PHP webshell | 2026-11-23 | [read](https://sprombash.github.io/htb-writeups/three/) |
-| [Responder](machines/responder/) | Very Easy (SP) | Windows | LFI · NTLM capture · WinRM | 2026-11-18 | [read](https://sprombash.github.io/htb-writeups/responder/) |
+| [Cap](machines/cap/) | Easy (Retired) | Linux | IDOR · Clear-text FTP in pcap · Password reuse (FTP → SSH) · cap_setuid on Python (GTFOBins) | 2026-12-18 | [read](https://tecendiaz.com/htb-writeups/cap/) |
+| [Unified](machines/unified/) | Very Easy (SP) | Linux | Log4Shell (CVE-2021-44228) · Rogue JNDI/LDAP · MongoDB without auth · Admin hash replacement · Credentials in app panel | 2026-12-14 | [read](https://tecendiaz.com/htb-writeups/unified/) |
+| [Archetype](machines/archetype/) | Very Easy (SP) | Windows | SMB guest · Credentials in .dtsConfig · MSSQL xp_cmdshell · PowerShell history · psexec | 2026-12-13 | [read](https://tecendiaz.com/htb-writeups/archetype/) |
+| [Oopsie](machines/oopsie/) | Very Easy (SP) | Linux | IDOR · Cookie tampering · PHP reverse shell · SUID PATH hijacking | 2026-11-28 | [read](https://tecendiaz.com/htb-writeups/oopsie/) |
+| [Vaccine](machines/vaccine/) | Very Easy (SP) | Linux | Anonymous FTP · ZIP/MD5 cracking · PostgreSQL SQLi · sudo vi (GTFOBins) | 2026-11-25 | [read](https://tecendiaz.com/htb-writeups/vaccine/) |
+| [Three](machines/three/) | Very Easy (SP) | Linux | Vhosts · S3 bucket misconfig · PHP webshell | 2026-11-23 | [read](https://tecendiaz.com/htb-writeups/three/) |
+| [Responder](machines/responder/) | Very Easy (SP) | Windows | LFI · NTLM capture · WinRM | 2026-11-18 | [read](https://tecendiaz.com/htb-writeups/responder/) |
 
 ## How it works
 

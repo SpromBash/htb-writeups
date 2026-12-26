@@ -10,8 +10,8 @@ import machineAssets from "./integrations/machine-assets.mjs";
 import cspInlineHashes from "./integrations/csp-inline-hashes.mjs";
 
 export default defineConfig({
-  site: "https://sprombash.github.io",
-  base: "/htb-writeups",          // GitHub Pages de proyecto: sprombash.github.io/htb-writeups/
+  site: "https://tecendiaz.com",
+  base: "/htb-writeups",          // GitHub Pages de proyecto: tecendiaz.com/htb-writeups/
   trailingSlash: "ignore",
   integrations: [
     sitemap({ filter: (page) => !page.includes("/og/") }),

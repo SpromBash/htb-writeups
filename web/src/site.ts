@@ -5,7 +5,7 @@ export { default as shared } from "../design-tokens/nav.json";
 
 export const site: SiteConfig = {
   lang: "es",
-  url: "https://sprombash.github.io",
+  url: "https://tecendiaz.com",
   base: "/htb-writeups/",
   name: "Tecén Díaz Quintana",
   alias: "SpromBash",
@@ -21,7 +21,7 @@ export const site: SiteConfig = {
     github: "https://github.com/SpromBash",
     linkedin: "https://www.linkedin.com/in/tecen-diaz",
     repo: "https://github.com/SpromBash/htb-writeups",
-    portfolio: "https://sprombash.github.io/",
+    portfolio: "https://tecendiaz.com/",
   },
   nav: [
     { label: "Máquinas", href: "/#maquinas" },
