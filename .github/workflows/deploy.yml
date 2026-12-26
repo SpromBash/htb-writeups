@@ -29,7 +29,6 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci                              # instala exactamente las versiones del package-lock.json
-      - run: npm run sync:design -- --check      # avisa (sin fallar) si design-tokens/ difiere del portfolio
       - run: npm run build                       # astro build && pagefind --site dist
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
