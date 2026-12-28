@@ -7,14 +7,14 @@ export const site: SiteConfig = {
   lang: "es",
   url: "https://tecendiaz.com",
   base: "/htb-writeups/",
-  name: "Tecén Díaz Quintana",
+  name: "Tecén Díaz",
   alias: "SpromBash",
   shortName: "Tecén Díaz",
   role: "Pentester junior",
   tagline: "Rompo máquinas en laboratorio para aprender a defender sistemas reales",
   description:
-    "Writeups de Hack The Box de Tecén Díaz Quintana (SpromBash), documentados paso a paso con el razonamiento completo, y herramientas propias de enumeración y auditoría.",
-  author: "Tecén Díaz Quintana",
+    "Writeups de Hack The Box de Tecén Díaz (SpromBash), documentados paso a paso con el razonamiento completo, y herramientas propias de enumeración y auditoría.",
+  author: "Tecén Díaz",
   themeToggle: true,
   defaultTheme: "dark",
   links: {
